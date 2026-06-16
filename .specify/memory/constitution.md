@@ -1,28 +1,24 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (new) → 1.0.0
-Added sections:
-  - Core Principles (I–IV): Code Quality, Testing Standards,
-    User Experience Consistency, Performance Requirements
-  - Quality Gates
-  - Governance
-Modified principles: N/A (initial ratification)
-Removed sections: N/A
+Version change: 1.0.0 → 1.0.1
+Modified principles: none (titles unchanged)
+Added sections: none
+Removed sections: none
 
 Templates reviewed:
-  ✅ .specify/templates/plan-template.md  — Constitution Check gate aligns with
-     all four principles; no structural changes required.
-  ✅ .specify/templates/spec-template.md  — UX, performance, and testing fields
-     already present in requirements/acceptance sections; no changes required.
-  ✅ .specify/templates/tasks-template.md — Testing tasks are optional per
-     template; constitution mandates them for every story; implementors MUST
-     include test tasks. No template edit needed—governance note added below.
+  ✅ .specify/templates/plan-template.md — Constitution Check gate table aligned with
+     four core principles.
+  ✅ .specify/templates/spec-template.md — UX, performance, and testing fields already
+     present; no structural changes required.
+  ✅ .specify/templates/tasks-template.md — Testing mandate already references
+     Principle II; no changes required.
+  ✅ .github/agents/copilot-instructions.md — Project title aligned with constitution.
 
 Deferred TODOs: none
 -->
 
-# spec-kit-demo-3 Constitution
+# LLM Performance Analytics Platform Constitution
 
 ## Core Principles
 
@@ -145,4 +141,4 @@ branch:
   runtime guidance in `.github/agents/` and `.specify/templates/` derive from it
   and MUST be kept in sync after every amendment.
 
-**Version**: 1.0.0 | **Ratified**: 2026-03-02 | **Last Amended**: 2026-03-02
+**Version**: 1.0.1 | **Ratified**: 2026-03-02 | **Last Amended**: 2026-06-16

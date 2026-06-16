@@ -1,4 +1,4 @@
-# spec-kit-demo-3 Development Guidelines
+# LLM Performance Analytics Platform Development Guidelines
 
 Auto-generated from all feature plans. Last updated: 2026-03-02
 

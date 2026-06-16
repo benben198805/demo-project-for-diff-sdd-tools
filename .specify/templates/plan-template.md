@@ -31,7 +31,14 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Assessment | Compliance Actions |
+|-----------|-----------|-------------------|
+| **I. Code Quality** | PASS / FAIL / EXCEPTION | Idiomatic conventions, SRP, linting, cyclomatic complexity ≤ 10, mandatory code review |
+| **II. Testing Standards** | PASS / FAIL / EXCEPTION | Unit tests (happy + 2 edge cases), integration/contract tests, 80% coverage gate, deterministic test suite |
+| **III. UX Consistency** | PASS / FAIL / EXCEPTION | Design system tokens, consistent API envelope, WCAG 2.1 AA, uniform loading/empty states |
+| **IV. Performance** | PASS / FAIL / EXCEPTION | API p95 ≤ 200 ms (≤ 100 VUs), LCP ≤ 2.5 s, no N+1 queries, CI performance regression checks |
+
+**Gate Result**: ✅ / ⚠️ — Document any EXCEPTION rows in Complexity Tracking below with formal justification.
 
 ## Project Structure
 
