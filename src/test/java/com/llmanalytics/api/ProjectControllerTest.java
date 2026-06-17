@@ -5,6 +5,7 @@ import com.llmanalytics.api.dto.*;
 import com.llmanalytics.domain.service.ExperimentService;
 import com.llmanalytics.domain.service.IterationService;
 import com.llmanalytics.domain.service.ProjectService;
+import com.llmanalytics.domain.model.ProjectSourceType;
 import com.llmanalytics.domain.service.exception.DuplicateNameException;
 import com.llmanalytics.domain.service.exception.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -63,9 +64,21 @@ class ProjectControllerTest {
     }
 
     @Test
+    void getProjects_returnsSourceTypeInJson() throws Exception {
+        ProjectResponse external = new ProjectResponse(
+                UUID.randomUUID(), "Benchmark Agent", null, OffsetDateTime.now(), 0, 0, ProjectSourceType.EXTERNAL);
+        when(projectService.findAll(any())).thenReturn(new PageImpl<>(List.of(external), PageRequest.of(0, 20), 1));
+
+        mockMvc.perform(get("/api/projects")
+                        .header("X-API-Key", VALID_KEY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].sourceType").value("EXTERNAL"));
+    }
+
+    @Test
     void postProject_valid_returns201() throws Exception {
         CreateProjectRequest req = new CreateProjectRequest("Test Project", null);
-        ProjectResponse resp = new ProjectResponse(UUID.randomUUID(), "Test Project", null, OffsetDateTime.now(), 0, 0);
+        ProjectResponse resp = new ProjectResponse(UUID.randomUUID(), "Test Project", null, OffsetDateTime.now(), 0, 0, ProjectSourceType.OWN);
         when(projectService.create(anyString(), any())).thenReturn(resp);
 
         mockMvc.perform(post("/api/projects")
