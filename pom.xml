@@ -285,7 +285,6 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <jvm>/Library/Java/JavaVirtualMachines/microsoft-21.jdk/Contents/Home/bin/java</jvm>
           <includes>
             <include>**/*Test.java</include>
           </includes>
