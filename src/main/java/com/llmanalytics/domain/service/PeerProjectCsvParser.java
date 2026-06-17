@@ -13,6 +13,7 @@ import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -183,13 +184,13 @@ public class PeerProjectCsvParser {
     }
 
     private InputStream stripBom(InputStream inputStream) throws IOException {
-        inputStream.mark(3);
-        byte[] bom = new byte[3];
-        int read = inputStream.read(bom);
-        if (read >= 3 && bom[0] == (byte) 0xEF && bom[1] == (byte) 0xBB && bom[2] == (byte) 0xBF) {
-            return inputStream;
+        byte[] bytes = inputStream.readAllBytes();
+        if (bytes.length >= 3
+                && bytes[0] == (byte) 0xEF
+                && bytes[1] == (byte) 0xBB
+                && bytes[2] == (byte) 0xBF) {
+            return new ByteArrayInputStream(bytes, 3, bytes.length - 3);
         }
-        inputStream.reset();
-        return inputStream;
+        return new ByteArrayInputStream(bytes);
     }
 }

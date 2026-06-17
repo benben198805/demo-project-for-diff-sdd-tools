@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 
@@ -100,6 +101,44 @@ class PeerProjectCsvParserTest {
 
         assertThatThrownBy(() -> parser.parse(stream(sb.toString())))
                 .isInstanceOf(PeerProjectRowLimitException.class);
+    }
+
+    @Test
+    void parse_utf8BomOnNonMarkableStream_succeeds() {
+        String csv = """
+                project_name,experiment_name,iteration_name,model,tokens_in,tokens_out,started_at,ended_at
+                My Project,Exp A,Iter 1,gpt-4o,100,50,2026-06-01T09:00:00Z,2026-06-01T09:00:02Z
+                """;
+        byte[] utf8 = csv.getBytes(StandardCharsets.UTF_8);
+        byte[] withBom = new byte[utf8.length + 3];
+        withBom[0] = (byte) 0xEF;
+        withBom[1] = (byte) 0xBB;
+        withBom[2] = (byte) 0xBF;
+        System.arraycopy(utf8, 0, withBom, 3, utf8.length);
+
+        var result = parser.parse(new NonMarkableInputStream(withBom));
+
+        assertThat(result.validRows()).hasSize(1);
+        assertThat(result.validRows().getFirst().request().projectName()).isEqualTo("My Project");
+    }
+
+    private static final class NonMarkableInputStream extends InputStream {
+        private final byte[] data;
+        private int pos;
+
+        NonMarkableInputStream(byte[] data) {
+            this.data = data;
+        }
+
+        @Override
+        public int read() {
+            return pos < data.length ? data[pos++] & 0xFF : -1;
+        }
+
+        @Override
+        public boolean markSupported() {
+            return false;
+        }
     }
 
     private ByteArrayInputStream stream(String csv) {
