@@ -54,8 +54,12 @@ public class InteractionService {
     }
 
     public InteractionDetailResponse ingest(CreateInteractionRequest req) {
+        return ingest(req, ProjectSourceType.OWN);
+    }
+
+    public InteractionDetailResponse ingest(CreateInteractionRequest req, ProjectSourceType sourceType) {
         // Resolve hierarchy
-        Project project = projectService.findOrCreate(req.projectName(), req.projectDescription());
+        Project project = projectService.findOrCreate(req.projectName(), req.projectDescription(), sourceType);
         Experiment experiment = experimentService.findOrCreate(project.getId(), req.experimentName(), req.experimentDescription());
         Iteration iteration = iterationService.findOrCreate(experiment.getId(), req.iterationName(), req.iterationDescription());
 

@@ -55,7 +55,7 @@ class InteractionServiceTest {
         interactionService = new InteractionService(
                 interactionRepository, modelPricingRepository,
                 projectService, experimentService, iterationService,
-                iterationRepository, experimentRepository);
+                iterationRepository, experimentRepository, toolCallRepository);
     }
 
     @Test
@@ -67,7 +67,7 @@ class InteractionServiceTest {
         Experiment experiment = Experiment.builder().id(experimentId).projectId(projectId).name("E").normalisedName("e").build();
         Iteration iteration = Iteration.builder().id(iterationId).experimentId(experimentId).name("I").normalisedName("i").build();
 
-        when(projectService.findOrCreate(anyString(), any())).thenReturn(project);
+        when(projectService.findOrCreate(anyString(), any(), any())).thenReturn(project);
         when(experimentService.findOrCreate(any(), anyString(), any())).thenReturn(experiment);
         when(iterationService.findOrCreate(any(), anyString(), any())).thenReturn(iteration);
         when(modelPricingRepository.findByModelIdentifier("gpt-4o")).thenReturn(Optional.of(
@@ -109,7 +109,7 @@ class InteractionServiceTest {
         Experiment experiment = Experiment.builder().id(experimentId).projectId(projectId).name("E").normalisedName("e").build();
         Iteration iteration = Iteration.builder().id(iterationId).experimentId(experimentId).name("I").normalisedName("i").build();
 
-        when(projectService.findOrCreate(anyString(), any())).thenReturn(project);
+        when(projectService.findOrCreate(anyString(), any(), any())).thenReturn(project);
         when(experimentService.findOrCreate(any(), anyString(), any())).thenReturn(experiment);
         when(iterationService.findOrCreate(any(), anyString(), any())).thenReturn(iteration);
 
@@ -130,7 +130,7 @@ class InteractionServiceTest {
         Experiment experiment = Experiment.builder().id(experimentId).projectId(projectId).name("E").normalisedName("e").build();
         Iteration iteration = Iteration.builder().id(iterationId).experimentId(experimentId).name("I").normalisedName("i").build();
 
-        when(projectService.findOrCreate(anyString(), any())).thenReturn(project);
+        when(projectService.findOrCreate(anyString(), any(), any())).thenReturn(project);
         when(experimentService.findOrCreate(any(), anyString(), any())).thenReturn(experiment);
         when(iterationService.findOrCreate(any(), anyString(), any())).thenReturn(iteration);
         when(modelPricingRepository.findByModelIdentifier(any())).thenReturn(Optional.empty());
@@ -164,7 +164,7 @@ class InteractionServiceTest {
         Experiment experiment = Experiment.builder().id(experimentId).projectId(projectId).name("E").normalisedName("e").build();
         Iteration iteration = Iteration.builder().id(iterationId).experimentId(experimentId).name("I").normalisedName("i").build();
 
-        when(projectService.findOrCreate(anyString(), any())).thenReturn(project);
+        when(projectService.findOrCreate(anyString(), any(), any())).thenReturn(project);
         when(experimentService.findOrCreate(any(), anyString(), any())).thenReturn(experiment);
         when(iterationService.findOrCreate(any(), anyString(), any())).thenReturn(iteration);
         when(modelPricingRepository.findByModelIdentifier("unknown-model")).thenReturn(Optional.empty());
@@ -189,5 +189,42 @@ class InteractionServiceTest {
 
         InteractionDetailResponse result = interactionService.ingest(req);
         assertThat(result.estimatedCost()).isNull();
+    }
+
+    @Test
+    void ingest_withExternalSourceType_callsFindOrCreateWithExternal() {
+        OffsetDateTime start = OffsetDateTime.now().minusSeconds(1);
+        OffsetDateTime end = start.plusSeconds(1);
+
+        Project project = Project.builder().id(projectId).name("P").normalisedName("p")
+                .sourceType(ProjectSourceType.EXTERNAL).build();
+        Experiment experiment = Experiment.builder().id(experimentId).projectId(projectId).name("E").normalisedName("e").build();
+        Iteration iteration = Iteration.builder().id(iterationId).experimentId(experimentId).name("I").normalisedName("i").build();
+
+        when(projectService.findOrCreate(anyString(), any(), eq(ProjectSourceType.EXTERNAL))).thenReturn(project);
+        when(experimentService.findOrCreate(any(), anyString(), any())).thenReturn(experiment);
+        when(iterationService.findOrCreate(any(), anyString(), any())).thenReturn(iteration);
+        when(modelPricingRepository.findByModelIdentifier(any())).thenReturn(Optional.empty());
+
+        Interaction saved = Interaction.builder()
+                .id(UUID.randomUUID())
+                .iterationId(iterationId)
+                .model("gpt-4o")
+                .tokensIn(100)
+                .tokensOut(50)
+                .totalTokens(150)
+                .latencyMs(1000L)
+                .startedAt(start)
+                .endedAt(end)
+                .toolCalls(List.of())
+                .build();
+        when(interactionRepository.save(any())).thenReturn(saved);
+
+        CreateInteractionRequest req = new CreateInteractionRequest(
+                "P", null, "E", null, "I", null, "gpt-4o", null, null, 100, 50, start, end, null);
+
+        interactionService.ingest(req, ProjectSourceType.EXTERNAL);
+
+        verify(projectService).findOrCreate(anyString(), any(), eq(ProjectSourceType.EXTERNAL));
     }
 }
