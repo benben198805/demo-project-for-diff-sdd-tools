@@ -49,17 +49,17 @@ const Dashboard: React.FC = () => {
             return;
         }
 
+        if (importedProjectNames.length > 1) {
+            // Multi-project CSV: show combined dashboard first so every imported project is visible.
+            setSelectedProjectId(null);
+            return;
+        }
+
         const projectsRes = await apiClient.get<SuccessEnvelope<PagedResponse<ProjectResponse>>>(
             '/projects?size=100'
         );
         const projects = unwrap(projectsRes).content;
-        const preferredName =
-            importedProjectNames.length === 1
-                ? importedProjectNames[0]
-                : importedProjectNames.reduce((a, b) =>
-                    response.projectCounts[a] >= response.projectCounts[b] ? a : b
-                );
-        const match = projects.find((p) => p.name === preferredName);
+        const match = projects.find((p) => p.name === importedProjectNames[0]);
         if (match) {
             setSelectedProjectId(match.id);
         }

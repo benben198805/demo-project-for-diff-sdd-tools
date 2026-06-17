@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -92,8 +94,16 @@ public class DashboardService {
     }
 
     private OffsetDateTime[] defaultRange(OffsetDateTime from, OffsetDateTime to) {
-        OffsetDateTime end = to != null ? to : OffsetDateTime.now(ZoneOffset.UTC);
+        // Default upper bound is end of today (UTC), not "now", so same-day imported rows
+        // with later timestamps (e.g. second project in sample CSV) are not excluded.
+        OffsetDateTime end = to != null ? to : endOfTodayUtc();
         OffsetDateTime start = from != null ? from : end.minusDays(30);
         return new OffsetDateTime[]{start, end};
+    }
+
+    static OffsetDateTime endOfTodayUtc() {
+        return LocalDate.now(ZoneOffset.UTC)
+                .atTime(LocalTime.MAX)
+                .atOffset(ZoneOffset.UTC);
     }
 }

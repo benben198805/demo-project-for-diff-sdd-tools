@@ -19,7 +19,10 @@ export default function ProjectSelector() {
 
   const options = [
     { value: '', label: 'All Projects' },
-    ...(projects ?? []).map((p) => ({ value: p.id, label: p.name })),
+    ...(projects ?? []).map((p) => ({
+      value: p.id,
+      label: p.interactionCount != null ? `${p.name} (${p.interactionCount})` : p.name,
+    })),
   ]
 
   return (

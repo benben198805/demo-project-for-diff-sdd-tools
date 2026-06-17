@@ -10,12 +10,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import org.mockito.ArgumentCaptor;
 
 @ExtendWith(MockitoExtension.class)
 class DashboardServiceTest {
@@ -62,6 +66,21 @@ class DashboardServiceTest {
         var result = dashboardService.getTimeline(null, null, null, "day");
 
         assertThat(result).hasSize(1);
+    }
+
+    @Test
+    void summary_defaultRange_usesEndOfTodayUtc() {
+        Object[] row = {0L, null, null, null};
+        when(interactionRepository.findSummaryMetrics(any(), any(), any())).thenReturn(List.<Object[]>of(row));
+
+        dashboardService.getSummary(UUID.randomUUID(), null, null);
+
+        ArgumentCaptor<OffsetDateTime> toCaptor = ArgumentCaptor.forClass(OffsetDateTime.class);
+        verify(interactionRepository).findSummaryMetrics(any(), any(), toCaptor.capture());
+        OffsetDateTime to = toCaptor.getValue();
+        assertThat(to.toLocalDate()).isEqualTo(LocalDate.now(ZoneOffset.UTC));
+        assertThat(to.getHour()).isEqualTo(23);
+        assertThat(to.getMinute()).isEqualTo(59);
     }
 
     @Test
