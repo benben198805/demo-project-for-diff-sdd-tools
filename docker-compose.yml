@@ -17,9 +17,7 @@ services:
       retries: 5
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: llm-analytics-app
     container_name: llm-analytics-app
     depends_on:
       db:
