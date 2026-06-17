@@ -1,0 +1,3 @@
+project_name,experiment_name,iteration_name,model,tokens_in,tokens_out,started_at,ended_at,source_type
+My Agent,Benchmark Run,v1,gpt-4o,1200,800,2026-06-17T10:00:00+00:00,2026-06-17T10:00:05+00:00,own
+Competitor Baseline,External Eval,v1,claude-3-5-sonnet,900,600,2026-06-17T11:00:00+00:00,2026-06-17T11:00:04+00:00,external
