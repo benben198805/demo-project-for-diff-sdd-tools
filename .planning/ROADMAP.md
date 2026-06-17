@@ -90,11 +90,17 @@ Plans:
   4. Integration tests verify multipart upload returns structured import results
 
 **Plans**: 3 plans
-
 Plans:
+**Wave 1**
 
 - [ ] 03-01: `ImportController` + `ImportResultResponse` — `POST /api/import/csv` endpoint
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 03-02: Sample CSV resource + `GET /api/import/sample.csv` download endpoint
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 03-03: Integration tests + multipart size config (~10 MB)
 
 ### Phase 4: Dashboard Upload UI
