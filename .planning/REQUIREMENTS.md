@@ -14,7 +14,7 @@
 
 ### CSV Import Backend
 
-- [ ] **IMP-01**: User can upload a UTF-8 comma-separated CSV file via `POST /api/import/csv` (multipart, API key protected)
+- [x] **IMP-01**: User can upload a UTF-8 comma-separated CSV file via `POST /api/import/csv` (multipart, API key protected)
 - [x] **IMP-02**: Each valid CSV row creates the full hierarchy (project → experiment → iteration → interaction) via existing `InteractionService.ingest()` logic
 - [x] **IMP-03**: CSV columns match `CreateInteractionRequest` fields: `project_name`, `experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`, plus optional fields (`prompt`, descriptions, `tools_called`, `source_type`)
 - [x] **IMP-04**: Parser validates CSV headers on first row and rejects files with missing required columns before processing rows
@@ -25,8 +25,8 @@
 
 ### Sample & Documentation
 
-- [ ] **DOC-01**: User can download a sample CSV (`GET /api/import/sample.csv` or static resource) demonstrating the expected column format
-- [ ] **DOC-02**: Sample CSV includes example rows for both `source_type=own` and `source_type=external` data
+- [x] **DOC-01**: User can download a sample CSV (`GET /api/import/sample.csv` or static resource) demonstrating the expected column format
+- [x] **DOC-02**: Sample CSV includes example rows for both `source_type=own` and `source_type=external` data
 
 ### Dashboard Upload UI
 
@@ -90,9 +90,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | IMP-06 | Phase 2: CSV Parser & Import Service | Complete |
 | IMP-07 | Phase 2: CSV Parser & Import Service | Complete |
 | IMP-08 | Phase 2: CSV Parser & Import Service | Complete |
-| IMP-01 | Phase 3: Import API & Sample File | Pending |
-| DOC-01 | Phase 3: Import API & Sample File | Pending |
-| DOC-02 | Phase 3: Import API & Sample File | Pending |
+| IMP-01 | Phase 3: Import API & Sample File | Complete |
+| DOC-01 | Phase 3: Import API & Sample File | Complete |
+| DOC-02 | Phase 3: Import API & Sample File | Complete |
 | UI-01 | Phase 4: Dashboard Upload UI | Pending |
 | UI-02 | Phase 4: Dashboard Upload UI | Pending |
 | UI-03 | Phase 4: Dashboard Upload UI | Pending |

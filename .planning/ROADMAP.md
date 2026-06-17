@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Project Source Metadata** - Add `source_type` to projects schema, service layer, and API responses (completed 2026-06-17)
 - [x] **Phase 2: CSV Parser & Import Service** - Streaming CSV parse, validation, and orchestrated ingest with partial success (completed 2026-06-17)
-- [ ] **Phase 3: Import API & Sample File** - Multipart upload endpoint, sample CSV download, integration tests
+- [x] **Phase 3: Import API & Sample File** - Multipart upload endpoint, sample CSV download, integration tests (completed 2026-06-17)
 - [ ] **Phase 4: Dashboard Upload UI** - Dashboard file picker, upload feedback, sample link, cache invalidation
 - [ ] **Phase 5: Cross-Project Comparison UX** - External project badges and multi-project iteration selection
 
@@ -93,15 +93,15 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 03-01: `ImportController` + `ImportResultResponse` — `POST /api/import/csv` endpoint
+- [x] 03-01: `ImportController` + `ImportResultResponse` — `POST /api/import/csv` endpoint
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02: Sample CSV resource + `GET /api/import/sample.csv` download endpoint
+- [x] 03-02: Sample CSV resource + `GET /api/import/sample.csv` download endpoint
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 03-03: Integration tests + multipart size config (~10 MB)
+- [x] 03-03: Integration tests + multipart size config (~10 MB)
 
 ### Phase 4: Dashboard Upload UI
 
@@ -155,6 +155,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Project Source Metadata | 3/3 | Complete    | 2026-06-17 |
 | 2. CSV Parser & Import Service | 3/3 | Complete    | 2026-06-17 |
-| 3. Import API & Sample File | 0/3 | Not started | - |
+| 3. Import API & Sample File | 3/3 | Complete   | 2026-06-17 |
 | 4. Dashboard Upload UI | 0/3 | Not started | - |
 | 5. Cross-Project Comparison UX | 0/3 | Not started | - |
