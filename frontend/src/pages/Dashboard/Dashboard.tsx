@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Row, Col, Card, DatePicker, Typography, Spin } from 'antd';
+import { Row, Col, Card, DatePicker, Typography, Spin, Button } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
 import type { RangePickerProps } from 'antd/es/date-picker';
 import type { Dayjs } from 'dayjs';
+import { useQueryClient } from '@tanstack/react-query';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useProjectContext } from '../../context/ProjectContext';
 import MetricCard from '../../components/MetricCard';
@@ -10,13 +12,16 @@ import TimelineChart from '../../components/charts/TimelineChart';
 import TokensByModelChart from '../../components/charts/TokensByModelChart';
 import LatencyDistributionChart from '../../components/charts/LatencyDistributionChart';
 import ToolUsageChart from '../../components/charts/ToolUsageChart';
+import CsvUploadModal from '../../components/CsvUploadModal/CsvUploadModal';
 
 const { RangePicker } = DatePicker;
 const { Title } = Typography;
 
 const Dashboard: React.FC = () => {
     const { selectedProjectId } = useProjectContext();
+    const queryClient = useQueryClient();
     const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null] | null>(null);
+    const [csvModalOpen, setCsvModalOpen] = useState(false);
 
     const from = dateRange?.[0]?.toISOString();
     const to = dateRange?.[1]?.toISOString();
@@ -28,6 +33,14 @@ const Dashboard: React.FC = () => {
         setDateRange(dates as [Dayjs | null, Dayjs | null] | null);
     };
 
+    const handleUploadSuccess = () => {
+        queryClient.invalidateQueries({ queryKey: ['projects'] });
+        queryClient.invalidateQueries({ queryKey: ['interactions'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        queryClient.invalidateQueries({ queryKey: ['comparison'] });
+        queryClient.invalidateQueries({ queryKey: ['iterationCatalog'] });
+    };
+
     const noData = summary.data?.totalInteractions === 0;
 
     return (
@@ -37,12 +50,26 @@ const Dashboard: React.FC = () => {
                     <Title level={3} style={{ margin: 0 }} aria-label="Dashboard">Dashboard</Title>
                 </Col>
                 <Col>
+                    <Button
+                        icon={<UploadOutlined />}
+                        onClick={() => setCsvModalOpen(true)}
+                        style={{ marginRight: 8 }}
+                        aria-label="Upload CSV"
+                    >
+                        Upload CSV
+                    </Button>
                     <RangePicker
                         onChange={handleRangeChange}
                         aria-label="Date range filter"
                     />
                 </Col>
             </Row>
+
+            <CsvUploadModal
+                open={csvModalOpen}
+                onClose={() => setCsvModalOpen(false)}
+                onSuccess={handleUploadSuccess}
+            />
 
             <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
                 <Col xs={24} sm={12} lg={6}>

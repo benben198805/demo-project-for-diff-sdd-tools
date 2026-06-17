@@ -1,0 +1,6 @@
+project_name,experiment_name,iteration_name,model,tokens_in,tokens_out,started_at,ended_at,prompt,tools_called
+My Project,Support Bot Eval,gpt-4o-baseline,gpt-4o,1200,350,2026-06-17T10:00:00Z,2026-06-17T10:00:04Z,"Summarize the ticket",""
+Reference Benchmark,Support Bot Eval,gpt-4o-baseline,gpt-4o,1100,320,2026-06-17T11:00:00Z,2026-06-17T11:00:03Z,"Summarize the ticket",""
+My Project,Support Bot Eval,claude-sonnet-v2,claude-3-5-sonnet-20241022,980,280,2026-06-17T10:05:00Z,2026-06-17T10:05:05Z,"Summarize the ticket",""
+My Project,Tool Use Eval,with-search,gpt-4o,450,120,2026-06-17T10:10:00Z,2026-06-17T10:10:06Z,"Find policy docs","[{""tool_name"":""search"",""input_arguments"":{""query"":""refund policy""},""output"":{""hits"":3}}]"
+Reference Benchmark,Tool Use Eval,with-search,gpt-4o,420,110,2026-06-17T11:10:00Z,2026-06-17T11:10:05Z,"Find policy docs","[{""tool_name"":""search"",""input_arguments"":{""query"":""refund policy""},""output"":{""hits"":2}}]"

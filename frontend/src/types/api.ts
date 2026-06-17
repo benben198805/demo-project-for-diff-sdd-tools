@@ -165,3 +165,28 @@ export interface SampleDataResponse {
   interactionCount: number
   message?: string
 }
+
+export interface CsvImportError {
+  rowNumber: number
+  field: string | null
+  message: string
+  rawValue?: string | null
+}
+
+export interface CsvImportResponse {
+  fileName: string
+  totalRows: number
+  importedRows: number
+  skippedRows: number
+  projectCounts: Record<string, number>
+  errors: CsvImportError[]
+  importedInteractionIds?: string[]
+}
+
+export interface IterationOptionResponse {
+  iterationId: string
+  projectName: string
+  experimentName: string
+  iterationName: string
+  label: string
+}

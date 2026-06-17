@@ -6,6 +6,11 @@ info:
     REST API for ingesting, querying, and managing LLM interaction performance records.
     All `/api/**` endpoints require the `X-API-Key` header. The SPA frontend is served
     from the root path and is not part of this contract.
+
+    **CSV import extension (feature 002)**: See `specs/002-csv-data-upload/contracts/openapi.yaml`
+    for `POST /api/llm-perf-analytics/interaction-csv/upload`,
+    `GET /api/llm-perf-analytics/interaction-csv/sample`, and
+    `GET /api/llm-perf-analytics/comparison/iteration-catalog`.
   version: 1.0.0
   contact:
     name: Platform Team

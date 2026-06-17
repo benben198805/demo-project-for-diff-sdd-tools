@@ -1,6 +1,7 @@
 package com.llmanalytics.service;
 
 import com.llmanalytics.api.dto.IterationMetrics;
+import com.llmanalytics.api.dto.IterationOptionResponse;
 import com.llmanalytics.domain.repository.InteractionRepository;
 import com.llmanalytics.domain.repository.IterationRepository;
 import com.llmanalytics.domain.repository.ToolCallRepository;
@@ -14,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -117,5 +119,20 @@ class ComparisonServiceTest {
         List<IterationMetrics> result = comparisonService.compare(List.of(iter1, iter2));
 
         assertThat(result.get(0).avgEstimatedCost()).isNull();
+    }
+
+    @Test
+    void listIterationCatalog_returnsCompositeLabels() {
+        UUID iterId = UUID.randomUUID();
+        List<Object[]> catalogRows = new ArrayList<>();
+        catalogRows.add(new Object[]{iterId, "My Project", "Support Bot Eval", "gpt-4o-baseline"});
+        when(iterationRepository.findAllCatalogRows()).thenReturn(catalogRows);
+
+        List<IterationOptionResponse> result = comparisonService.listIterationCatalog();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).label())
+                .isEqualTo("My Project / Support Bot Eval / gpt-4o-baseline");
+        assertThat(result.get(0).iterationId()).isEqualTo(iterId);
     }
 }

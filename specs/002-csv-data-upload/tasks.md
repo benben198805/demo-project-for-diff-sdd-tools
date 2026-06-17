@@ -19,10 +19,10 @@
 
 **Purpose**: Add CSV parsing dependency, sample resource, and shared API types for the new feature
 
-- [ ] T001 Add Apache Commons CSV dependency `org.apache.commons:commons-csv:1.11.0` to `pom.xml`
-- [ ] T002 [P] Create sample CSV template with ≥ 5 rows, 2+ iterations, 2+ models, and one `tools_called` JSON example per `data-model.md` at `src/main/resources/samples/interaction-import-sample.csv`
-- [ ] T003 [P] Add TypeScript interfaces `CsvImportError`, `CsvImportResponse`, and `IterationOptionResponse` to `frontend/src/types/api.ts` matching `specs/002-csv-data-upload/contracts/openapi.yaml`
-- [ ] T004 [P] Create Java records `CsvImportError`, `CsvImportResponse`, and `IterationOptionResponse` at `src/main/java/com/llmanalytics/api/dto/`
+- [X] T001 Add Apache Commons CSV dependency `org.apache.commons:commons-csv:1.11.0` to `pom.xml`
+- [X] T002 [P] Create sample CSV template with ≥ 5 rows, 2+ iterations, 2+ models, and one `tools_called` JSON example per `data-model.md` at `src/main/resources/samples/interaction-import-sample.csv`
+- [X] T003 [P] Add TypeScript interfaces `CsvImportError`, `CsvImportResponse`, and `IterationOptionResponse` to `frontend/src/types/api.ts` matching `specs/002-csv-data-upload/contracts/openapi.yaml`
+- [X] T004 [P] Create Java records `CsvImportError`, `CsvImportResponse`, and `IterationOptionResponse` at `src/main/java/com/llmanalytics/api/dto/`
 
 ---
 
@@ -32,12 +32,12 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Create `CsvHeaderValidator` validating required headers (`experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`), duplicate headers, empty file, and row/size limits (5,000 rows / 10 MB) at `src/main/java/com/llmanalytics/domain/service/csv/CsvHeaderValidator.java`
-- [ ] T006 [P] Create `CsvRowValidator` with row-level rules (effective project name, required fields, integer tokens, ISO 8601 timestamps, `ended_at >= started_at`, field lengths) at `src/main/java/com/llmanalytics/domain/service/csv/CsvRowValidator.java`
-- [ ] T007 [P] Create `CsvRowMapper` mapping a CSV record to `CreateInteractionRequest` including project-name resolution (row `project_name` overrides `defaultProjectName`) and Jackson deserialization of `tools_called` JSON array at `src/main/java/com/llmanalytics/domain/service/csv/CsvRowMapper.java`
-- [ ] T008 Implement `CsvImportService.importCsv(MultipartFile file, String defaultProjectName)` — stream-parse with Commons CSV, validate file/headers, loop rows calling `InteractionService.ingest`, accumulate `projectCounts` and `errors`, return `CsvImportResponse` at `src/main/java/com/llmanalytics/domain/service/CsvImportService.java` (depends on T005–T007)
-- [ ] T009 [P] Create unit tests for `CsvHeaderValidator` covering missing headers, duplicate headers, row limit exceeded at `src/test/java/com/llmanalytics/service/csv/CsvHeaderValidatorTest.java`
-- [ ] T010 [P] Create unit tests for `CsvRowMapper` and `CsvRowValidator` covering project-name precedence, malformed `tools_called` JSON, missing project name, invalid timestamps at `src/test/java/com/llmanalytics/service/csv/CsvRowMapperTest.java` and `src/test/java/com/llmanalytics/service/csv/CsvRowValidatorTest.java`
+- [X] T005 Create `CsvHeaderValidator` validating required headers (`experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`), duplicate headers, empty file, and row/size limits (5,000 rows / 10 MB) at `src/main/java/com/llmanalytics/domain/service/csv/CsvHeaderValidator.java`
+- [X] T006 [P] Create `CsvRowValidator` with row-level rules (effective project name, required fields, integer tokens, ISO 8601 timestamps, `ended_at >= started_at`, field lengths) at `src/main/java/com/llmanalytics/domain/service/csv/CsvRowValidator.java`
+- [X] T007 [P] Create `CsvRowMapper` mapping a CSV record to `CreateInteractionRequest` including project-name resolution (row `project_name` overrides `defaultProjectName`) and Jackson deserialization of `tools_called` JSON array at `src/main/java/com/llmanalytics/domain/service/csv/CsvRowMapper.java`
+- [X] T008 Implement `CsvImportService.importCsv(MultipartFile file, String defaultProjectName)` — stream-parse with Commons CSV, validate file/headers, loop rows calling `InteractionService.ingest`, accumulate `projectCounts` and `errors`, return `CsvImportResponse` at `src/main/java/com/llmanalytics/domain/service/CsvImportService.java` (depends on T005–T007)
+- [X] T009 [P] Create unit tests for `CsvHeaderValidator` covering missing headers, duplicate headers, row limit exceeded at `src/test/java/com/llmanalytics/service/csv/CsvHeaderValidatorTest.java`
+- [X] T010 [P] Create unit tests for `CsvRowMapper` and `CsvRowValidator` covering project-name precedence, malformed `tools_called` JSON, missing project name, invalid timestamps at `src/test/java/com/llmanalytics/service/csv/CsvRowMapperTest.java` and `src/test/java/com/llmanalytics/service/csv/CsvRowValidatorTest.java`
 
 **Checkpoint**: Foundation complete — CSV parse/validate/map pipeline ready. User story phases can begin.
 
@@ -53,16 +53,16 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T011 [P] [US1] Create unit tests for `CsvImportService` covering happy path, partial row failure, append to existing project, and file-level rejection at `src/test/java/com/llmanalytics/service/CsvImportServiceTest.java`
-- [ ] T012 [P] [US1] Create MockMVC tests for `POST /api/llm-perf-analytics/interaction-csv/upload` (valid CSV → 200, missing headers → 400, invalid API key → 401) at `src/test/java/com/llmanalytics/api/InteractionCsvControllerTest.java`
-- [ ] T013 [US1] Create TestContainers integration test uploading `interaction-import-sample.csv` and verifying interaction count and hierarchy auto-creation at `src/test/java/com/llmanalytics/integration/CsvImportIntegrationTest.java`
+- [X] T011 [P] [US1] Create unit tests for `CsvImportService` covering happy path, partial row failure, append to existing project, and file-level rejection at `src/test/java/com/llmanalytics/service/CsvImportServiceTest.java`
+- [X] T012 [P] [US1] Create MockMVC tests for `POST /api/llm-perf-analytics/interaction-csv/upload` (valid CSV → 200, missing headers → 400, invalid API key → 401) at `src/test/java/com/llmanalytics/api/InteractionCsvControllerTest.java`
+- [X] T013 [US1] Create TestContainers integration test uploading `interaction-import-sample.csv` and verifying interaction count and hierarchy auto-creation at `src/test/java/com/llmanalytics/integration/CsvImportIntegrationTest.java`
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] Implement `InteractionCsvController` with `@RequestMapping("/api/llm-perf-analytics/interaction-csv")` and `POST /upload` accepting `multipart/form-data` (`file`, `defaultProjectName`) delegating to `CsvImportService` at `src/main/java/com/llmanalytics/api/controller/InteractionCsvController.java`
-- [ ] T015 [P] [US1] Create `uploadInteractionCsv(file, defaultProjectName)` using Axios `FormData` calling `POST /api/llm-perf-analytics/interaction-csv/upload` at `frontend/src/services/interactionCsvService.ts`
-- [ ] T016 [P] [US1] Create `CsvUploadModal` component with file picker, default project name input, submit handler, and basic success summary at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
-- [ ] T017 [US1] Add **Upload CSV** button to dashboard header opening `CsvUploadModal`; invalidate TanStack Query keys `['projects']`, `['interactions']`, and dashboard queries on successful upload at `frontend/src/pages/Dashboard/Dashboard.tsx`
+- [X] T014 [US1] Implement `InteractionCsvController` with `@RequestMapping("/api/llm-perf-analytics/interaction-csv")` and `POST /upload` accepting `multipart/form-data` (`file`, `defaultProjectName`) delegating to `CsvImportService` at `src/main/java/com/llmanalytics/api/controller/InteractionCsvController.java`
+- [X] T015 [P] [US1] Create `uploadInteractionCsv(file, defaultProjectName)` using Axios `FormData` calling `POST /api/llm-perf-analytics/interaction-csv/upload` at `frontend/src/services/interactionCsvService.ts`
+- [X] T016 [P] [US1] Create `CsvUploadModal` component with file picker, default project name input, submit handler, and basic success summary at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
+- [X] T017 [US1] Add **Upload CSV** button to dashboard header opening `CsvUploadModal`; invalidate TanStack Query keys `['projects']`, `['interactions']`, and dashboard queries on successful upload at `frontend/src/pages/Dashboard/Dashboard.tsx`
 
 **Checkpoint**: User Story 1 MVP — upload CSV from dashboard and see data in interactions list/dashboard
 
@@ -76,17 +76,17 @@
 
 ### Tests for User Story 2 (REQUIRED per constitution — Principle II) ✅
 
-- [ ] T018 [P] [US2] Create unit tests for `ComparisonService.listIterationCatalog()` returning composite labels at `src/test/java/com/llmanalytics/service/ComparisonServiceTest.java` (extend existing file)
-- [ ] T019 [P] [US2] Create MockMVC test for `GET /api/llm-perf-analytics/comparison/iteration-catalog` (200 with labeled options) at `src/test/java/com/llmanalytics/api/ComparisonControllerTest.java` (extend existing file)
-- [ ] T020 [P] [US2] Create Vitest tests for cross-project iteration multi-select rendering options with `Project / Experiment / Iteration` labels at `frontend/src/pages/Comparison/Comparison.test.tsx` (extend existing file)
+- [X] T018 [P] [US2] Create unit tests for `ComparisonService.listIterationCatalog()` returning composite labels at `src/test/java/com/llmanalytics/service/ComparisonServiceTest.java` (extend existing file)
+- [X] T019 [P] [US2] Create MockMVC test for `GET /api/llm-perf-analytics/comparison/iteration-catalog` (200 with labeled options) at `src/test/java/com/llmanalytics/api/ComparisonControllerTest.java` (extend existing file)
+- [X] T020 [P] [US2] Create Vitest tests for cross-project iteration multi-select rendering options with `Project / Experiment / Iteration` labels at `frontend/src/pages/Comparison/Comparison.test.tsx` (extend existing file)
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Add `listIterationCatalog()` to `ComparisonService` with a single JOIN query across projects/experiments/iterations returning `IterationOptionResponse` list at `src/main/java/com/llmanalytics/domain/service/ComparisonService.java`
-- [ ] T022 [US2] Add `GET /api/llm-perf-analytics/comparison/iteration-catalog` endpoint to `ComparisonController` at `src/main/java/com/llmanalytics/api/controller/ComparisonController.java`
-- [ ] T023 [P] [US2] Add `fetchIterationCatalog()` to `frontend/src/services/comparisonService.ts` (or new file) calling the iteration-catalog endpoint
-- [ ] T024 [US2] Refactor `Comparison.tsx` to replace project→experiment→iteration cascade with flat multi-select fed by iteration catalog; display composite labels in table/chart legends; keep `useComparison(selectedIterationIds)` unchanged at `frontend/src/pages/Comparison/Comparison.tsx`
-- [ ] T025 [US2] Verify multi-project CSV upload populates distinct projects via row-level `project_name` or separate uploads; confirm `projectCounts` in `CsvImportResponse` lists both projects (no code change if T008 complete — add integration assertion in `CsvImportIntegrationTest.java`)
+- [X] T021 [US2] Add `listIterationCatalog()` to `ComparisonService` with a single JOIN query across projects/experiments/iterations returning `IterationOptionResponse` list at `src/main/java/com/llmanalytics/domain/service/ComparisonService.java`
+- [X] T022 [US2] Add `GET /api/llm-perf-analytics/comparison/iteration-catalog` endpoint to `ComparisonController` at `src/main/java/com/llmanalytics/api/controller/ComparisonController.java`
+- [X] T023 [P] [US2] Add `fetchIterationCatalog()` to `frontend/src/services/comparisonService.ts` (or new file) calling the iteration-catalog endpoint
+- [X] T024 [US2] Refactor `Comparison.tsx` to replace project→experiment→iteration cascade with flat multi-select fed by iteration catalog; display composite labels in table/chart legends; keep `useComparison(selectedIterationIds)` unchanged at `frontend/src/pages/Comparison/Comparison.tsx`
+- [X] T025 [US2] Verify multi-project CSV upload populates distinct projects via row-level `project_name` or separate uploads; confirm `projectCounts` in `CsvImportResponse` lists both projects (no code change if T008 complete — add integration assertion in `CsvImportIntegrationTest.java`)
 
 **Checkpoint**: User Stories 1 and 2 — upload reference data and compare across projects
 
@@ -100,13 +100,13 @@
 
 ### Tests for User Story 3 (REQUIRED per constitution — Principle II) ✅
 
-- [ ] T026 [P] [US3] Add MockMVC test for `GET /api/llm-perf-analytics/interaction-csv/sample` returning `text/csv` with `Content-Disposition` attachment at `src/test/java/com/llmanalytics/api/InteractionCsvControllerTest.java`
-- [ ] T027 [P] [US3] Add Vitest test verifying **Download Sample CSV** triggers download request at `frontend/src/components/CsvUploadModal/CsvUploadModal.test.tsx`
+- [X] T026 [P] [US3] Add MockMVC test for `GET /api/llm-perf-analytics/interaction-csv/sample` returning `text/csv` with `Content-Disposition` attachment at `src/test/java/com/llmanalytics/api/InteractionCsvControllerTest.java`
+- [X] T027 [P] [US3] Add Vitest test verifying **Download Sample CSV** triggers download request at `frontend/src/components/CsvUploadModal/CsvUploadModal.test.tsx`
 
 ### Implementation for User Story 3
 
-- [ ] T028 [US3] Add `GET /sample` to `InteractionCsvController` serving `classpath:samples/interaction-import-sample.csv` with `Content-Disposition: attachment; filename="llm-interaction-import-sample.csv"` at `src/main/java/com/llmanalytics/api/controller/InteractionCsvController.java`
-- [ ] T029 [US3] Add `downloadSampleCsv()` to `frontend/src/services/interactionCsvService.ts` and **Download Sample CSV** link/button in `CsvUploadModal` at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
+- [X] T028 [US3] Add `GET /sample` to `InteractionCsvController` serving `classpath:samples/interaction-import-sample.csv` with `Content-Disposition: attachment; filename="llm-interaction-import-sample.csv"` at `src/main/java/com/llmanalytics/api/controller/InteractionCsvController.java`
+- [X] T029 [US3] Add `downloadSampleCsv()` to `frontend/src/services/interactionCsvService.ts` and **Download Sample CSV** link/button in `CsvUploadModal` at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
 
 **Checkpoint**: Sample template downloadable and re-uploadable without format errors
 
@@ -120,15 +120,15 @@
 
 ### Tests for User Story 4 (REQUIRED per constitution — Principle II) ✅
 
-- [ ] T030 [P] [US4] Add unit test for `CsvImportService` verifying 100% of failed rows appear in `errors` with correct row numbers at `src/test/java/com/llmanalytics/service/CsvImportServiceTest.java`
-- [ ] T031 [P] [US4] Add Vitest tests for loading state (upload in progress disables submit), error report table rendering, and `beforeUpload` rejecting non-`.csv` files at `frontend/src/components/CsvUploadModal/CsvUploadModal.test.tsx`
-- [ ] T032 [P] [US4] Add axe-core accessibility assertion for upload modal controls at `frontend/src/components/CsvUploadModal/CsvUploadModal.test.tsx`
+- [X] T030 [P] [US4] Add unit test for `CsvImportService` verifying 100% of failed rows appear in `errors` with correct row numbers at `src/test/java/com/llmanalytics/service/CsvImportServiceTest.java`
+- [X] T031 [P] [US4] Add Vitest tests for loading state (upload in progress disables submit), error report table rendering, and `beforeUpload` rejecting non-`.csv` files at `frontend/src/components/CsvUploadModal/CsvUploadModal.test.tsx`
+- [X] T032 [P] [US4] Add axe-core accessibility assertion for upload modal controls at `frontend/src/components/CsvUploadModal/CsvUploadModal.test.tsx`
 
 ### Implementation for User Story 4
 
-- [ ] T033 [US4] Enhance `CsvUploadModal` with `Spin`/progress state during upload, disabled duplicate submit, per-project count breakdown in success `Alert`, and `Table` for row-level errors at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
-- [ ] T034 [US4] Add `beforeUpload` handler rejecting non-CSV extensions with Ant Design `message.error` before any network request at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
-- [ ] T035 [US4] Add post-upload action links (view dashboard, open comparison) in success summary at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
+- [X] T033 [US4] Enhance `CsvUploadModal` with `Spin`/progress state during upload, disabled duplicate submit, per-project count breakdown in success `Alert`, and `Table` for row-level errors at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
+- [X] T034 [US4] Add `beforeUpload` handler rejecting non-CSV extensions with Ant Design `message.error` before any network request at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
+- [X] T035 [US4] Add post-upload action links (view dashboard, open comparison) in success summary at `frontend/src/components/CsvUploadModal/CsvUploadModal.tsx`
 
 **Checkpoint**: Full upload UX with progress, errors, and navigation shortcuts
 
@@ -138,10 +138,10 @@
 
 **Purpose**: Documentation, validation, and quality gates
 
-- [ ] T036 [P] Merge new endpoints into `specs/001-llm-perf-analytics/contracts/openapi.yaml` or add cross-reference comment pointing to `specs/002-csv-data-upload/contracts/openapi.yaml`
-- [ ] T037 Run full backend test suite `mvn test` and confirm coverage ≥ 80%
-- [ ] T038 Run frontend tests `cd frontend && npm test -- --run` including new CsvUploadModal and Comparison tests
-- [ ] T039 Run quickstart validation scenarios from `specs/002-csv-data-upload/quickstart.md` (sample download, upload, cross-project compare, partial failure)
+- [X] T036 [P] Merge new endpoints into `specs/001-llm-perf-analytics/contracts/openapi.yaml` or add cross-reference comment pointing to `specs/002-csv-data-upload/contracts/openapi.yaml`
+- [X] T037 Run full backend test suite `mvn test` and confirm coverage ≥ 80%
+- [X] T038 Run frontend tests `cd frontend && npm test -- --run` including new CsvUploadModal and Comparison tests
+- [X] T039 Run quickstart validation scenarios from `specs/002-csv-data-upload/quickstart.md` (sample download, upload, cross-project compare, partial failure)
 
 ---
 

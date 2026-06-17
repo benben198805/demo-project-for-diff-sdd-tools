@@ -1,13 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Comparison from './Comparison';
-
-vi.mock('../../services/apiClient', () => ({
-    default: {
-        get: vi.fn().mockResolvedValue({ data: { data: [] } }),
-    },
-}));
 
 vi.mock('../../services/comparisonService', () => ({
     fetchComparison: vi.fn().mockResolvedValue([
@@ -34,6 +29,22 @@ vi.mock('../../services/comparisonService', () => ({
             interactionCount: 8,
         },
     ]),
+    fetchIterationCatalog: vi.fn().mockResolvedValue([
+        {
+            iterationId: 'aaaa-bbbb-cccc-dddd-eeee',
+            projectName: 'My Project',
+            experimentName: 'Support Bot Eval',
+            iterationName: 'gpt-4o-baseline',
+            label: 'My Project / Support Bot Eval / gpt-4o-baseline',
+        },
+        {
+            iterationId: 'ffff-0000-1111-2222-3333',
+            projectName: 'Reference Benchmark',
+            experimentName: 'Support Bot Eval',
+            iterationName: 'claude-sonnet-v2',
+            label: 'Reference Benchmark / Support Bot Eval / claude-sonnet-v2',
+        },
+    ]),
 }));
 
 function renderComparison() {
@@ -51,10 +62,11 @@ describe('Comparison', () => {
         expect(screen.getByRole('heading', { name: /iteration comparison/i })).toBeTruthy();
     });
 
-    it('renders project/experiment/iteration selects', () => {
+    it('renders flat iteration multi-select with composite labels', async () => {
         renderComparison();
-        expect(screen.getAllByLabelText(/select project/i).length).toBeGreaterThan(0);
-        expect(screen.getAllByLabelText(/select experiment/i).length).toBeGreaterThan(0);
         expect(screen.getAllByLabelText(/select iterations/i).length).toBeGreaterThan(0);
+        await userEvent.click(screen.getByRole('combobox'));
+        expect(await screen.findByText('My Project / Support Bot Eval / gpt-4o-baseline')).toBeTruthy();
+        expect(screen.getByText('Reference Benchmark / Support Bot Eval / claude-sonnet-v2')).toBeTruthy();
     });
 });

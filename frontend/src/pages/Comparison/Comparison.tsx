@@ -6,34 +6,16 @@ import {
 } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { useComparison } from '../../hooks/useComparison';
-import type { ExperimentResponse, IterationResponse, ProjectResponse, SuccessEnvelope } from '../../types/api';
-import apiClient from '../../services/apiClient';
+import { fetchIterationCatalog } from '../../services/comparisonService';
 
 const { Title } = Typography;
 
 const Comparison: React.FC = () => {
-    const [selectedProject, setSelectedProject] = useState<string | undefined>();
-    const [selectedExperiment, setSelectedExperiment] = useState<string | undefined>();
     const [selectedIterationIds, setSelectedIterationIds] = useState<string[]>([]);
 
-    const projects = useQuery<ProjectResponse[]>({
-        queryKey: ['projects'],
-        queryFn: (): Promise<ProjectResponse[]> =>
-            apiClient.get<SuccessEnvelope<ProjectResponse[]>>('/projects').then(r => r.data.data),
-    });
-
-    const experiments = useQuery<ExperimentResponse[]>({
-        queryKey: ['experiments', selectedProject],
-        queryFn: (): Promise<ExperimentResponse[]> =>
-            apiClient.get<SuccessEnvelope<ExperimentResponse[]>>(`/projects/${selectedProject}/experiments`).then(r => r.data.data),
-        enabled: !!selectedProject,
-    });
-
-    const iterations = useQuery<IterationResponse[]>({
-        queryKey: ['iterations', selectedExperiment],
-        queryFn: (): Promise<IterationResponse[]> =>
-            apiClient.get<SuccessEnvelope<IterationResponse[]>>(`/experiments/${selectedExperiment}/iterations`).then(r => r.data.data),
-        enabled: !!selectedExperiment,
+    const catalog = useQuery({
+        queryKey: ['iterationCatalog'],
+        queryFn: fetchIterationCatalog,
     });
 
     const { data: metrics, isLoading } = useComparison(selectedIterationIds);
@@ -48,18 +30,25 @@ const Comparison: React.FC = () => {
         { title: 'Interactions', dataIndex: 'interactionCount', key: 'interactionCount' },
     ];
 
+    const labelByIterationId = new Map(
+        (catalog.data ?? []).map((option) => [option.iterationId, option.label])
+    );
+
+    const displayName = (iterationId: string, fallback: string) =>
+        labelByIterationId.get(iterationId) ?? fallback;
+
     const barData = metrics?.map((m) => ({
-        name: m.iterationName,
+        name: displayName(m.iterationId, m.iterationName),
         avgLatencyMs: m.avgLatencyMs ?? 0,
         avgTokensIn: m.avgTokensIn ?? 0,
         avgTokensOut: m.avgTokensOut ?? 0,
     }));
 
     const radarData = metrics && metrics.length >= 2 ? [
-        { metric: 'Latency', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgLatencyMs ?? 0])) },
-        { metric: 'Tokens In', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgTokensIn ?? 0])) },
-        { metric: 'Tokens Out', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgTokensOut ?? 0])) },
-        { metric: 'Tool Rate', ...Object.fromEntries(metrics.map(m => [m.iterationName, (m.toolCallRate ?? 0) * 100])) },
+        { metric: 'Latency', ...Object.fromEntries(metrics.map(m => [displayName(m.iterationId, m.iterationName), m.avgLatencyMs ?? 0])) },
+        { metric: 'Tokens In', ...Object.fromEntries(metrics.map(m => [displayName(m.iterationId, m.iterationName), m.avgTokensIn ?? 0])) },
+        { metric: 'Tokens Out', ...Object.fromEntries(metrics.map(m => [displayName(m.iterationId, m.iterationName), m.avgTokensOut ?? 0])) },
+        { metric: 'Tool Rate', ...Object.fromEntries(metrics.map(m => [displayName(m.iterationId, m.iterationName), (m.toolCallRate ?? 0) * 100])) },
     ] : [];
 
     const RADAR_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96'];
@@ -69,37 +58,21 @@ const Comparison: React.FC = () => {
             <Title level={3}>Iteration Comparison</Title>
 
             <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-                <Col xs={24} sm={8}>
-                    <Select
-                        style={{ width: '100%' }}
-                        placeholder="Select Project"
-                        loading={projects.isLoading}
-                        onChange={(v) => { setSelectedProject(v); setSelectedExperiment(undefined); setSelectedIterationIds([]); }}
-                        options={projects.data?.map((p) => ({ label: p.name, value: p.id })) ?? []}
-                        aria-label="Select Project"
-                    />
-                </Col>
-                <Col xs={24} sm={8}>
-                    <Select
-                        style={{ width: '100%' }}
-                        placeholder="Select Experiment"
-                        loading={experiments.isLoading}
-                        disabled={!selectedProject}
-                        onChange={(v) => { setSelectedExperiment(v); setSelectedIterationIds([]); }}
-                        options={experiments.data?.map((e) => ({ label: e.name, value: e.id })) ?? []}
-                        aria-label="Select Experiment"
-                    />
-                </Col>
-                <Col xs={24} sm={8}>
+                <Col xs={24}>
                     <Select
                         mode="multiple"
                         style={{ width: '100%' }}
-                        placeholder="Select Iterations (2+)"
-                        loading={iterations.isLoading}
-                        disabled={!selectedExperiment}
+                        placeholder="Select iterations from any project (2+)"
+                        loading={catalog.isLoading}
                         onChange={setSelectedIterationIds}
-                        options={iterations.data?.map((i) => ({ label: i.name, value: i.id })) ?? []}
+                        value={selectedIterationIds}
+                        options={catalog.data?.map((option) => ({
+                            label: option.label,
+                            value: option.iterationId,
+                        })) ?? []}
                         aria-label="Select Iterations"
+                        showSearch
+                        optionFilterProp="label"
                     />
                 </Col>
             </Row>
@@ -118,7 +91,10 @@ const Comparison: React.FC = () => {
             {metrics && metrics.length >= 2 && (
                 <>
                     <Table
-                        dataSource={metrics}
+                        dataSource={metrics.map((m) => ({
+                            ...m,
+                            iterationName: displayName(m.iterationId, m.iterationName),
+                        }))}
                         columns={columns}
                         rowKey="iterationId"
                         pagination={false}
@@ -149,16 +125,19 @@ const Comparison: React.FC = () => {
                                         <PolarGrid />
                                         <PolarAngleAxis dataKey="metric" />
                                         <PolarRadiusAxis />
-                                        {metrics.map((m, idx) => (
-                                            <Radar
-                                                key={m.iterationId}
-                                                name={m.iterationName}
-                                                dataKey={m.iterationName}
-                                                stroke={RADAR_COLORS[idx % RADAR_COLORS.length]}
-                                                fill={RADAR_COLORS[idx % RADAR_COLORS.length]}
-                                                fillOpacity={0.3}
-                                            />
-                                        ))}
+                                        {metrics.map((m, idx) => {
+                                            const name = displayName(m.iterationId, m.iterationName);
+                                            return (
+                                                <Radar
+                                                    key={m.iterationId}
+                                                    name={name}
+                                                    dataKey={name}
+                                                    stroke={RADAR_COLORS[idx % RADAR_COLORS.length]}
+                                                    fill={RADAR_COLORS[idx % RADAR_COLORS.length]}
+                                                    fillOpacity={0.3}
+                                                />
+                                            );
+                                        })}
                                         <Legend />
                                         <Tooltip />
                                     </RadarChart>

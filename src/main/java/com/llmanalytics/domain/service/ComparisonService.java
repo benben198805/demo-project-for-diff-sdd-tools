@@ -1,6 +1,7 @@
 package com.llmanalytics.domain.service;
 
 import com.llmanalytics.api.dto.IterationMetrics;
+import com.llmanalytics.api.dto.IterationOptionResponse;
 import com.llmanalytics.domain.model.Iteration;
 import com.llmanalytics.domain.repository.InteractionRepository;
 import com.llmanalytics.domain.repository.IterationRepository;
@@ -71,6 +72,19 @@ public class ComparisonService {
             return new IterationMetrics(id, nameMap.get(id), avgLatency, avgTokensIn, avgTokensOut, avgTotal,
                     toolRate, avgCost, count);
         }).toList();
+    }
+
+    public List<IterationOptionResponse> listIterationCatalog() {
+        return iterationRepository.findAllCatalogRows().stream()
+                .map(row -> {
+                    UUID iterationId = toUuid(row[0]);
+                    String projectName = row[1].toString();
+                    String experimentName = row[2].toString();
+                    String iterationName = row[3].toString();
+                    String label = projectName + " / " + experimentName + " / " + iterationName;
+                    return new IterationOptionResponse(iterationId, projectName, experimentName, iterationName, label);
+                })
+                .toList();
     }
 
     private UUID toUuid(Object val) {
