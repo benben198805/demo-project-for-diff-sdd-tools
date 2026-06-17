@@ -25,6 +25,7 @@ export interface ProjectResponse {
   createdAt: string
   experimentCount?: number
   interactionCount?: number
+  sourceType?: 'OWN' | 'EXTERNAL'
 }
 
 export interface CreateProjectRequest {
