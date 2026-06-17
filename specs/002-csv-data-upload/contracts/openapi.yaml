@@ -1,0 +1,317 @@
+openapi: 3.0.3
+info:
+  title: LLM Performance Analytics — CSV Import Extension
+  description: |
+    API additions for feature `002-csv-data-upload`.
+    Extends the base API defined in `specs/001-llm-perf-analytics/contracts/openapi.yaml`.
+    All endpoints require `X-API-Key` header (unchanged security model).
+  version: 0.2.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local development
+
+security:
+  - ApiKeyAuth: []
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [data, timestamp]
+      properties:
+        data: {}
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorEnvelope:
+      type: object
+      required: [error, message, timestamp]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    CsvImportError:
+      type: object
+      required: [rowNumber, message]
+      properties:
+        rowNumber:
+          type: integer
+          description: 1-based data row number (excluding header)
+          example: 7
+        field:
+          type: string
+          nullable: true
+          example: tokens_in
+        message:
+          type: string
+          example: tokens_in must be a non-negative integer
+        rawValue:
+          type: string
+          nullable: true
+
+    CsvImportResponse:
+      type: object
+      required: [fileName, totalRows, importedRows, skippedRows, projectCounts, errors]
+      properties:
+        fileName:
+          type: string
+          example: my-interactions.csv
+        totalRows:
+          type: integer
+          example: 100
+        importedRows:
+          type: integer
+          example: 97
+        skippedRows:
+          type: integer
+          example: 3
+        projectCounts:
+          type: object
+          additionalProperties:
+            type: integer
+          example:
+            My Project: 85
+            Reference Benchmark: 12
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/CsvImportError'
+
+    IterationOptionResponse:
+      type: object
+      required: [iterationId, projectName, experimentName, iterationName, label]
+      properties:
+        iterationId:
+          type: string
+          format: uuid
+        projectName:
+          type: string
+        experimentName:
+          type: string
+        iterationName:
+          type: string
+        label:
+          type: string
+          description: Composite display label for cross-project picker
+          example: My Project / Support Bot Eval / gpt-4o-baseline
+
+    IterationMetrics:
+      type: object
+      description: Unchanged from base API — returned by GET /api/comparison
+      properties:
+        iterationId:
+          type: string
+          format: uuid
+        iterationName:
+          type: string
+        avgLatencyMs:
+          type: number
+          nullable: true
+        avgTokensIn:
+          type: number
+          nullable: true
+        avgTokensOut:
+          type: number
+          nullable: true
+        avgTotalTokens:
+          type: number
+          nullable: true
+        toolCallRate:
+          type: number
+          nullable: true
+        avgEstimatedCost:
+          type: string
+          nullable: true
+        interactionCount:
+          type: integer
+          format: int64
+
+paths:
+  /api/llm-perf-analytics/interaction-csv/sample:
+    get:
+      summary: Download the CSV import template
+      description: |
+        Returns a pre-built sample CSV with all required and optional column headers,
+        at least 5 example rows, 2+ iterations, 2+ models, and a tools_called JSON example.
+      operationId: downloadInteractionCsvSample
+      tags: [CSV Import]
+      responses:
+        '200':
+          description: Sample CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              example: attachment; filename="llm-interaction-import-sample.csv"
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /api/llm-perf-analytics/interaction-csv/upload:
+    post:
+      summary: Import LLM interaction records from a CSV file
+      description: |
+        Accepts a UTF-8 comma-delimited CSV with header row.
+        Required columns: experiment_name, iteration_name, model, tokens_in, tokens_out,
+        started_at, ended_at. Optional: project_name (overrides defaultProjectName),
+        project_description, experiment_description, iteration_description, prompt, tools_called.
+        Valid rows are imported via the same ingest path as POST /api/interactions.
+        Invalid rows are skipped; partial import is supported.
+        Limits: 10 MB file size, 5,000 data rows.
+      operationId: uploadInteractionCsv
+      tags: [CSV Import]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV file (.csv extension required)
+                defaultProjectName:
+                  type: string
+                  maxLength: 255
+                  description: Default project name for rows omitting project_name
+      responses:
+        '200':
+          description: Import completed (may include skipped rows)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CsvImportResponse'
+        '400':
+          description: File-level validation failure (bad format, missing headers, limits exceeded)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /api/llm-perf-analytics/comparison/iteration-catalog:
+    get:
+      summary: List all iterations for cross-project comparison picker
+      description: |
+        Returns every iteration in the system with composite labels for the comparison UI.
+        Enables selecting iterations from different projects and experiments in one session.
+      operationId: listIterationCatalog
+      tags: [Comparison]
+      responses:
+        '200':
+          description: Iteration options for picker
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/IterationOptionResponse'
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /api/comparison:
+    get:
+      summary: Get normalised metrics for 2 or more iterations side-by-side
+      description: Unchanged from base API. Accepts iteration UUIDs from any project.
+      operationId: compareIterations
+      tags: [Comparison]
+      parameters:
+        - name: iterationIds
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
+            minItems: 2
+      responses:
+        '200':
+          description: Normalised metrics per iteration
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/IterationMetrics'
+        '400':
+          description: Fewer than 2 iteration IDs provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: One or more iteration IDs not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+tags:
+  - name: CSV Import
+    description: CSV bulk upload and sample template download
+  - name: Comparison
+    description: Cross-project iteration comparison (extended picker)
