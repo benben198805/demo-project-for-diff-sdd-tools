@@ -15,13 +15,13 @@
 ### CSV Import Backend
 
 - [ ] **IMP-01**: User can upload a UTF-8 comma-separated CSV file via `POST /api/import/csv` (multipart, API key protected)
-- [ ] **IMP-02**: Each valid CSV row creates the full hierarchy (project → experiment → iteration → interaction) via existing `InteractionService.ingest()` logic
-- [ ] **IMP-03**: CSV columns match `CreateInteractionRequest` fields: `project_name`, `experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`, plus optional fields (`prompt`, descriptions, `tools_called`, `source_type`)
-- [ ] **IMP-04**: Parser validates CSV headers on first row and rejects files with missing required columns before processing rows
-- [ ] **IMP-05**: Parser accepts only ISO-8601 timestamps with offset for `started_at` and `ended_at`
-- [ ] **IMP-06**: Valid rows commit independently; invalid rows do not roll back previously imported rows in the same upload (partial success)
-- [ ] **IMP-07**: Import response returns `importedCount`, `failedCount`, and per-row errors with row number, field, and message
-- [ ] **IMP-08**: Server parses CSV with streaming reader (no full-file memory load) and enforces configurable max file size (~10 MB)
+- [x] **IMP-02**: Each valid CSV row creates the full hierarchy (project → experiment → iteration → interaction) via existing `InteractionService.ingest()` logic
+- [x] **IMP-03**: CSV columns match `CreateInteractionRequest` fields: `project_name`, `experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`, plus optional fields (`prompt`, descriptions, `tools_called`, `source_type`)
+- [x] **IMP-04**: Parser validates CSV headers on first row and rejects files with missing required columns before processing rows
+- [x] **IMP-05**: Parser accepts only ISO-8601 timestamps with offset for `started_at` and `ended_at`
+- [x] **IMP-06**: Valid rows commit independently; invalid rows do not roll back previously imported rows in the same upload (partial success)
+- [x] **IMP-07**: Import response returns `importedCount`, `failedCount`, and per-row errors with row number, field, and message
+- [x] **IMP-08**: Server parses CSV with streaming reader (no full-file memory load) and enforces configurable max file size (~10 MB)
 
 ### Sample & Documentation
 
@@ -83,13 +83,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DATA-02 | Phase 1: Project Source Metadata | Complete |
 | DATA-03 | Phase 1: Project Source Metadata | Complete |
 | DATA-04 | Phase 1: Project Source Metadata | Complete |
-| IMP-02 | Phase 2: CSV Parser & Import Service | Pending |
-| IMP-03 | Phase 2: CSV Parser & Import Service | Pending |
-| IMP-04 | Phase 2: CSV Parser & Import Service | Pending |
-| IMP-05 | Phase 2: CSV Parser & Import Service | Pending |
-| IMP-06 | Phase 2: CSV Parser & Import Service | Pending |
-| IMP-07 | Phase 2: CSV Parser & Import Service | Pending |
-| IMP-08 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-02 | Phase 2: CSV Parser & Import Service | Complete |
+| IMP-03 | Phase 2: CSV Parser & Import Service | Complete |
+| IMP-04 | Phase 2: CSV Parser & Import Service | Complete |
+| IMP-05 | Phase 2: CSV Parser & Import Service | Complete |
+| IMP-06 | Phase 2: CSV Parser & Import Service | Complete |
+| IMP-07 | Phase 2: CSV Parser & Import Service | Complete |
+| IMP-08 | Phase 2: CSV Parser & Import Service | Complete |
 | IMP-01 | Phase 3: Import API & Sample File | Pending |
 | DOC-01 | Phase 3: Import API & Sample File | Pending |
 | DOC-02 | Phase 3: Import API & Sample File | Pending |

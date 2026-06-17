@@ -14,7 +14,7 @@ This milestone extends the existing LLM Performance Analytics Platform with CSV 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Project Source Metadata** - Add `source_type` to projects schema, service layer, and API responses (completed 2026-06-17)
-- [ ] **Phase 2: CSV Parser & Import Service** - Streaming CSV parse, validation, and orchestrated ingest with partial success
+- [x] **Phase 2: CSV Parser & Import Service** - Streaming CSV parse, validation, and orchestrated ingest with partial success (completed 2026-06-17)
 - [ ] **Phase 3: Import API & Sample File** - Multipart upload endpoint, sample CSV download, integration tests
 - [ ] **Phase 4: Dashboard Upload UI** - Dashboard file picker, upload feedback, sample link, cache invalidation
 - [ ] **Phase 5: Cross-Project Comparison UX** - External project badges and multi-project iteration selection
@@ -66,15 +66,15 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 02-01: `CsvParser` + `CsvInteractionRow` — Apache Commons CSV, header validation, ISO-8601 dates, UTF-8/BOM handling
+- [x] 02-01: `CsvParser` + `CsvInteractionRow` — Apache Commons CSV, header validation, ISO-8601 dates, UTF-8/BOM handling
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02: `ImportService` — per-row ingest orchestration, error aggregation, no class-level `@Transactional`
+- [x] 02-02: `ImportService` — per-row ingest orchestration, error aggregation, no class-level `@Transactional`
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-03: Unit tests — fixture CSVs for valid rows, header rejection, partial success, and date validation
+- [x] 02-03: Unit tests — fixture CSVs for valid rows, header rejection, partial success, and date validation
 
 ### Phase 3: Import API & Sample File
 
@@ -148,7 +148,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Project Source Metadata | 3/3 | Complete    | 2026-06-17 |
-| 2. CSV Parser & Import Service | 0/3 | Not started | - |
+| 2. CSV Parser & Import Service | 3/3 | Complete    | 2026-06-17 |
 | 3. Import API & Sample File | 0/3 | Not started | - |
 | 4. Dashboard Upload UI | 0/3 | Not started | - |
 | 5. Cross-Project Comparison UX | 0/3 | Not started | - |
