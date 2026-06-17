@@ -55,7 +55,7 @@ class InteractionServiceTest {
         interactionService = new InteractionService(
                 interactionRepository, modelPricingRepository,
                 projectService, experimentService, iterationService,
-                iterationRepository, experimentRepository);
+                iterationRepository, experimentRepository, toolCallRepository);
     }
 
     @Test

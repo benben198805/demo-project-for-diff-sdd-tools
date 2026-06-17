@@ -1,5 +1,5 @@
 # ── Stage 1: Build React frontend ─────────────────────────────────────────────
-FROM node:20-alpine AS frontend-builder
+FROM docker.m.daocloud.io/library/node:20-alpine AS frontend-builder
 
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
@@ -9,12 +9,15 @@ COPY frontend/ ./
 RUN npm run build
 
 # ── Stage 2: Build Spring Boot application ────────────────────────────────────
-FROM eclipse-temurin:21-jdk-alpine AS backend-builder
+FROM docker.m.daocloud.io/library/eclipse-temurin:21-jdk-alpine AS backend-builder
 
 WORKDIR /app
 
+# 更换 Alpine 软件源为清华镜像（国内稳定，且支持 HTTPS）
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
+
 # Install Maven
-RUN apk add --no-cache maven
+RUN apk update && apk add --no-cache maven
 
 # Copy pom first (layer cache)
 COPY pom.xml ./
@@ -30,7 +33,7 @@ COPY --from=frontend-builder /app/frontend/dist frontend/dist
 RUN mvn package -DskipTests -Dfrontend.skip=true -B -q
 
 # ── Stage 3: Runtime image ───────────────────────────────────────────────────
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM docker.m.daocloud.io/library/eclipse-temurin:21-jre-alpine AS runtime
 
 WORKDIR /app
 
