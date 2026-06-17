@@ -6,6 +6,8 @@ import type { Dayjs } from 'dayjs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useProjectContext } from '../../context/ProjectContext';
+import apiClient, { unwrap } from '../../services/apiClient';
+import type { CsvImportResponse, PagedResponse, ProjectResponse, SuccessEnvelope } from '../../types/api';
 import MetricCard from '../../components/MetricCard';
 import EmptyState from '../../components/EmptyState';
 import TimelineChart from '../../components/charts/TimelineChart';
@@ -18,7 +20,7 @@ const { RangePicker } = DatePicker;
 const { Title } = Typography;
 
 const Dashboard: React.FC = () => {
-    const { selectedProjectId } = useProjectContext();
+    const { selectedProjectId, setSelectedProjectId } = useProjectContext();
     const queryClient = useQueryClient();
     const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null] | null>(null);
     const [csvModalOpen, setCsvModalOpen] = useState(false);
@@ -33,12 +35,34 @@ const Dashboard: React.FC = () => {
         setDateRange(dates as [Dayjs | null, Dayjs | null] | null);
     };
 
-    const handleUploadSuccess = () => {
-        queryClient.invalidateQueries({ queryKey: ['projects'] });
-        queryClient.invalidateQueries({ queryKey: ['interactions'] });
-        queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-        queryClient.invalidateQueries({ queryKey: ['comparison'] });
-        queryClient.invalidateQueries({ queryKey: ['iterationCatalog'] });
+    const handleUploadSuccess = async (response: CsvImportResponse) => {
+        await Promise.all([
+            queryClient.invalidateQueries({ queryKey: ['projects'] }),
+            queryClient.invalidateQueries({ queryKey: ['interactions'] }),
+            queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+            queryClient.invalidateQueries({ queryKey: ['comparison'] }),
+            queryClient.invalidateQueries({ queryKey: ['iterationCatalog'] }),
+        ]);
+
+        const importedProjectNames = Object.keys(response.projectCounts);
+        if (importedProjectNames.length === 0) {
+            return;
+        }
+
+        const projectsRes = await apiClient.get<SuccessEnvelope<PagedResponse<ProjectResponse>>>(
+            '/projects?size=100'
+        );
+        const projects = unwrap(projectsRes).content;
+        const preferredName =
+            importedProjectNames.length === 1
+                ? importedProjectNames[0]
+                : importedProjectNames.reduce((a, b) =>
+                    response.projectCounts[a] >= response.projectCounts[b] ? a : b
+                );
+        const match = projects.find((p) => p.name === preferredName);
+        if (match) {
+            setSelectedProjectId(match.id);
+        }
     };
 
     const noData = summary.data?.totalInteractions === 0;

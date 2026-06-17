@@ -3,6 +3,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import InteractionsList from './InteractionsList';
 
+vi.mock('../../context/ProjectContext', () => ({
+    useProjectContext: () => ({ selectedProjectId: null, setSelectedProjectId: vi.fn() }),
+}));
+
 vi.mock('../../services/interactionsService', () => ({
     listInteractions: vi.fn().mockResolvedValue({
         content: [

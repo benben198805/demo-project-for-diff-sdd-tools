@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Col, DatePicker, Input, Row, Select, Table, Typography } from 'antd';
 import type { TablePaginationConfig } from 'antd/es/table';
 import type { InteractionSummaryResponse } from '../../types/api';
 import { useInteractions } from '../../hooks/useInteractions';
+import { useProjectContext } from '../../context/ProjectContext';
 import InteractionDetailDrawer from './InteractionDetailDrawer';
 
 const { Title } = Typography;
@@ -11,6 +12,7 @@ const { RangePicker } = DatePicker;
 const MODELS = ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'claude-3-5-sonnet-20241022', 'claude-3-haiku-20240307', 'gemini-1.5-pro', 'gemini-1.5-flash'];
 
 const InteractionsList: React.FC = () => {
+    const { selectedProjectId } = useProjectContext();
     const [model, setModel] = useState<string | undefined>();
     const [dateRange, setDateRange] = useState<[string, string] | null>(null);
     const [minLatency, setMinLatency] = useState<number | undefined>();
@@ -21,6 +23,7 @@ const InteractionsList: React.FC = () => {
 
     const filters = {
         model,
+        projectId: selectedProjectId ?? undefined,
         from: dateRange?.[0],
         to: dateRange?.[1],
         minLatencyMs: minLatency,
@@ -30,6 +33,10 @@ const InteractionsList: React.FC = () => {
     };
 
     const { data, isLoading } = useInteractions(filters);
+
+    useEffect(() => {
+        setPage(0);
+    }, [selectedProjectId]);
 
     const columns = [
         {
