@@ -1,0 +1,3 @@
+# Project tool versions (see pom.xml java.version)
+[tools]
+java = "21"
