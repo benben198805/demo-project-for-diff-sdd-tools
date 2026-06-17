@@ -1,6 +1,7 @@
 package com.llmanalytics.domain.repository;
 
 import com.llmanalytics.domain.model.Project;
+import com.llmanalytics.domain.model.ProjectSourceType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,6 +15,8 @@ import java.util.UUID;
 public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     Optional<Project> findByNormalisedName(String normalisedName);
+
+    Optional<Project> findByNormalisedNameAndSourceType(String normalisedName, ProjectSourceType sourceType);
 
     Page<Project> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
