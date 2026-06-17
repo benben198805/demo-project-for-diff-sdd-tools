@@ -13,7 +13,7 @@ This milestone extends the existing LLM Performance Analytics Platform with CSV 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Project Source Metadata** - Add `source_type` to projects schema, service layer, and API responses
+- [x] **Phase 1: Project Source Metadata** - Add `source_type` to projects schema, service layer, and API responses (completed 2026-06-17)
 - [ ] **Phase 2: CSV Parser & Import Service** - Streaming CSV parse, validation, and orchestrated ingest with partial success
 - [ ] **Phase 3: Import API & Sample File** - Multipart upload endpoint, sample CSV download, integration tests
 - [ ] **Phase 4: Dashboard Upload UI** - Dashboard file picker, upload feedback, sample link, cache invalidation
@@ -38,15 +38,15 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 **Wave 1**
 
-- [ ] 01-01: Flyway V3 migration — `projects.source_type` column and `ProjectSourceType` enum
+- [x] 01-01: Flyway V3 migration — `projects.source_type` column and `ProjectSourceType` enum
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02: Composite uniqueness strategy — `(normalised_name, source_type)` and `ProjectService` extensions
+- [x] 01-02: Composite uniqueness strategy — `(normalised_name, source_type)` and `ProjectService` extensions
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03: `ProjectResponse.sourceType` — expose on `GET /api/projects` DTO
+- [x] 01-03: `ProjectResponse.sourceType` — expose on `GET /api/projects` DTO
 
 ### Phase 2: CSV Parser & Import Service
 
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Project Source Metadata | 0/3 | Not started | - |
+| 1. Project Source Metadata | 3/3 | Complete    | 2026-06-17 |
 | 2. CSV Parser & Import Service | 0/3 | Not started | - |
 | 3. Import API & Sample File | 0/3 | Not started | - |
 | 4. Dashboard Upload UI | 0/3 | Not started | - |

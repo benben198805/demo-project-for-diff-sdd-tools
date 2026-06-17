@@ -7,10 +7,10 @@
 
 ### Data Model & Source Labeling
 
-- [ ] **DATA-01**: Project entity stores `source_type` (`OWN` or `EXTERNAL`) to distinguish user's project data from external/benchmark imports
-- [ ] **DATA-02**: User can import CSV rows with a `source_type` column value of `own` or `external`/`benchmark` and projects are created with the matching source type
-- [ ] **DATA-03**: Imported projects appear in `GET /api/projects` with `sourceType` exposed on the response DTO
-- [ ] **DATA-04**: Same project name with different `source_type` does not incorrectly merge into one project (composite uniqueness or namespacing)
+- [x] **DATA-01**: Project entity stores `source_type` (`OWN` or `EXTERNAL`) to distinguish user's project data from external/benchmark imports
+- [x] **DATA-02**: User can import CSV rows with a `source_type` column value of `own` or `external`/`benchmark` and projects are created with the matching source type
+- [x] **DATA-03**: Imported projects appear in `GET /api/projects` with `sourceType` exposed on the response DTO
+- [x] **DATA-04**: Same project name with different `source_type` does not incorrectly merge into one project (composite uniqueness or namespacing)
 
 ### CSV Import Backend
 
@@ -79,10 +79,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Phase 1: Project Source Metadata | Pending |
-| DATA-02 | Phase 1: Project Source Metadata | Pending |
-| DATA-03 | Phase 1: Project Source Metadata | Pending |
-| DATA-04 | Phase 1: Project Source Metadata | Pending |
+| DATA-01 | Phase 1: Project Source Metadata | Complete |
+| DATA-02 | Phase 1: Project Source Metadata | Complete |
+| DATA-03 | Phase 1: Project Source Metadata | Complete |
+| DATA-04 | Phase 1: Project Source Metadata | Complete |
 | IMP-02 | Phase 2: CSV Parser & Import Service | Pending |
 | IMP-03 | Phase 2: CSV Parser & Import Service | Pending |
 | IMP-04 | Phase 2: CSV Parser & Import Service | Pending |
@@ -103,6 +103,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CMP-03 | Phase 5: Cross-Project Comparison UX | Pending |
 
 **Coverage:**
+
 - v1 requirements: 21 total
 - Mapped to phases: 21
 - Unmapped: 0 ✓
