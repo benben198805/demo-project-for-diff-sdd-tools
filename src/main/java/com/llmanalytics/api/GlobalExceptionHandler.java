@@ -2,6 +2,8 @@ package com.llmanalytics.api;
 
 import com.llmanalytics.domain.service.exception.DuplicateNameException;
 import com.llmanalytics.domain.service.exception.EntityNotFoundException;
+import com.llmanalytics.domain.service.exception.PeerProjectCsvValidationException;
+import com.llmanalytics.domain.service.exception.PeerProjectRowLimitException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -50,6 +52,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorEnvelope> handleIllegalArgument(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ErrorEnvelope.of("BAD_REQUEST", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PeerProjectRowLimitException.class)
+    public ResponseEntity<ErrorEnvelope> handleRowLimit(PeerProjectRowLimitException ex) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(ErrorEnvelope.of("ROW_LIMIT_EXCEEDED", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PeerProjectCsvValidationException.class)
+    public ResponseEntity<ErrorEnvelope> handleCsvValidation(PeerProjectCsvValidationException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ErrorEnvelope.of("CSV_VALIDATION_ERROR", ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

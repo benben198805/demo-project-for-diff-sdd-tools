@@ -1,0 +1,3 @@
+project_name,experiment_name,iteration_name,model,tokens_in,tokens_out,started_at,ended_at,prompt
+My Project,Response Quality,Baseline v1,gpt-4o,320,180,2026-06-01T09:00:00Z,2026-06-01T09:00:02Z,"Answer customer question about shipping"
+Peer Support Bot,Response Quality,Baseline v1,claude-3-5-sonnet-20241022,310,175,2026-06-01T09:10:00Z,2026-06-01T09:10:03Z,"Answer customer question about shipping"

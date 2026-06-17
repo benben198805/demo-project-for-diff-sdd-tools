@@ -9,11 +9,16 @@ vi.mock('../../services/apiClient', () => ({
     },
 }));
 
+vi.mock('../../context/ProjectContext', () => ({
+    useProjectContext: () => ({ selectedProjectId: 'home-id', setSelectedProjectId: vi.fn() }),
+}));
+
 vi.mock('../../services/comparisonService', () => ({
-    fetchComparison: vi.fn().mockResolvedValue([
+    fetchComparison: vi.fn().mockResolvedValue([]),
+    fetchCrossProjectComparison: vi.fn().mockResolvedValue([
         {
             iterationId: 'aaaa-bbbb-cccc-dddd-eeee',
-            iterationName: 'Iteration A',
+            iterationName: 'Home Iter',
             avgLatencyMs: 200,
             avgTokensIn: 100,
             avgTokensOut: 50,
@@ -21,10 +26,11 @@ vi.mock('../../services/comparisonService', () => ({
             toolCallRate: 2.0,
             avgEstimatedCost: '0.01',
             interactionCount: 5,
+            role: 'home',
         },
         {
             iterationId: 'ffff-0000-1111-2222-3333',
-            iterationName: 'Iteration B',
+            iterationName: 'Peer Iter',
             avgLatencyMs: 400,
             avgTokensIn: 200,
             avgTokensOut: 100,
@@ -32,8 +38,13 @@ vi.mock('../../services/comparisonService', () => ({
             toolCallRate: 3.5,
             avgEstimatedCost: '0.02',
             interactionCount: 8,
+            role: 'peer',
         },
     ]),
+}));
+
+vi.mock('../../components/PeerProjectImport', () => ({
+    default: () => <div data-testid="peer-import">Peer Import</div>,
 }));
 
 function renderComparison() {
@@ -46,15 +57,20 @@ function renderComparison() {
 }
 
 describe('Comparison', () => {
-    it('renders heading', () => {
+    it('renders cross-project heading', () => {
         renderComparison();
-        expect(screen.getByRole('heading', { name: /iteration comparison/i })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: /cross-project comparison/i })).toBeTruthy();
     });
 
-    it('renders project/experiment/iteration selects', () => {
+    it('renders peer import component', () => {
         renderComparison();
-        expect(screen.getAllByLabelText(/select project/i).length).toBeGreaterThan(0);
-        expect(screen.getAllByLabelText(/select experiment/i).length).toBeGreaterThan(0);
-        expect(screen.getAllByLabelText(/select iterations/i).length).toBeGreaterThan(0);
+        expect(screen.getByTestId('peer-import')).toBeTruthy();
+    });
+
+    it('renders home and peer selectors', () => {
+        renderComparison();
+        expect(screen.getAllByLabelText(/select home experiment/i).length).toBeGreaterThan(0);
+        expect(screen.getAllByLabelText(/select peer project/i).length).toBeGreaterThan(0);
+        expect(screen.getAllByLabelText(/select peer iterations/i).length).toBeGreaterThan(0);
     });
 });

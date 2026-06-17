@@ -150,6 +150,25 @@ export interface IterationMetrics {
   interactionCount: number
 }
 
+export interface CrossProjectIterationMetrics extends IterationMetrics {
+  role: 'home' | 'peer'
+}
+
+export interface PeerProjectImportError {
+  row: number
+  message: string
+}
+
+export interface PeerProjectImportResponse {
+  rowsTotal: number
+  rowsImported: number
+  rowsFailed: number
+  homeProjectRowsImported: number
+  errors: PeerProjectImportError[]
+  projectsAffected: string[]
+  interactionCount: number
+}
+
 export interface PagedResponse<T> {
   content: T[]
   totalElements: number

@@ -81,7 +81,7 @@ const Dashboard: React.FC = () => {
 
             {noData && !summary.isLoading ? (
                 <EmptyState
-                    description="No interactions found. Ingest some data or adjust the date range."
+                    description="No interactions found. Import a peer project CSV on the Comparison page, ingest data via API, or load sample data."
                     showLoadSampleData
                 />
             ) : (
