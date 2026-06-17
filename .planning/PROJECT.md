@@ -20,6 +20,9 @@ Users can upload CSV files (with a clear sample format) to import their project 
 - ✓ Sample data seeding for demo — existing
 - ✓ API key authentication for `/api/**` — existing
 - ✓ PostgreSQL persistence with Flyway migrations — existing
+- ✓ Project `source_type` (OWN/EXTERNAL) persisted with composite uniqueness — Phase 1
+- ✓ `ProjectService.findOrCreate` accepts source type for ingest paths — Phase 1
+- ✓ Project list API returns `sourceType` on each project — Phase 1
 
 ### Active
 
