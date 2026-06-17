@@ -90,7 +90,7 @@ public class ProjectService {
         long intCount = projectRepository.countInteractionsByProjectId(project.getId());
         return new ProjectResponse(
                 project.getId(), project.getName(), project.getDescription(),
-                project.getCreatedAt(), expCount, intCount);
+                project.getCreatedAt(), expCount, intCount, project.getSourceType());
     }
 
     static String normalise(String name) {

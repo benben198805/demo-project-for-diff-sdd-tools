@@ -1,5 +1,7 @@
 package com.llmanalytics.api.dto;
 
+import com.llmanalytics.domain.model.ProjectSourceType;
+
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -9,5 +11,6 @@ public record ProjectResponse(
         String description,
         OffsetDateTime createdAt,
         long experimentCount,
-        long interactionCount
+        long interactionCount,
+        ProjectSourceType sourceType
 ) {}
