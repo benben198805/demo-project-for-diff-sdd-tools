@@ -1,0 +1,242 @@
+<!-- gsd-project-start source:PROJECT.md -->
+## Project
+
+**LLM Performance Analytics — CSV Import & Cross-Project Comparison**
+
+An extension of the existing LLM Performance Analytics Platform (Spring Boot + React) that lets users bulk-import interaction telemetry via CSV from the Dashboard, including both their own project data and external benchmark or third-party project exports. Imported data lands in the same project → experiment → iteration → interaction hierarchy as the REST API ingest path, so users can compare their project against external datasets on the existing Comparison page.
+
+**Core Value:** Users can upload CSV files (with a clear sample format) to import their project and external benchmark data in one place, then immediately compare performance metrics side-by-side without manual API calls or re-entering data.
+
+### Constraints
+
+- **Tech stack**: Extend existing Spring Boot + React stack — no new runtime dependencies unless justified
+- **Data model**: CSV import must reuse `InteractionService.ingest()` or equivalent logic — no parallel schema
+- **Compatibility**: Sample CSV and parser must match fields in `CreateInteractionRequest`
+- **UX**: Upload entry point on Dashboard; comparison on existing Comparison page
+- **Security**: CSV upload protected by same API key auth as other `/api/**` endpoints
+<!-- gsd-project-end -->
+
+<!-- gsd-stack-start source:codebase/STACK.md -->
+## Technology Stack
+
+## Languages
+- Java 21 — Spring Boot backend (`src/main/java/com/llmanalytics/`)
+- TypeScript 5.6 — React frontend (`frontend/src/`)
+- SQL — Flyway migrations in `src/main/resources/db/migration/`
+- YAML — Spring configuration (`application.yml`, `application-docker.yml`)
+## Runtime
+- JVM 21 (Eclipse Temurin in Docker; Microsoft JDK 21 referenced in Surefire config)
+- Node.js 20.x — frontend dev/build (pinned in `pom.xml` as v20.17.0)
+- Maven — backend build and dependency management (`pom.xml`)
+- npm 10.x — frontend dependencies (`frontend/package-lock.json`)
+## Frameworks
+- Spring Boot 3.3.5 — web API, JPA, security, validation, actuator
+- Spring Data JPA — repository layer
+- Spring Security — API key authentication for `/api/**`
+- Flyway 10.17.3 — schema migrations
+- MapStruct 1.6.2 — DTO mapping (Spring component model)
+- Lombok 1.18.36 — boilerplate reduction
+- React 18.3 — UI
+- React Router 6.26 — client routing
+- Ant Design 5.21 — component library
+- TanStack React Query 5.59 — server state / caching
+- Recharts 2.13 — dashboard charts
+- Axios 1.7 — HTTP client
+- Vite 5.4 — dev server and production bundling
+- JUnit 5 + Spring Boot Test — backend unit/controller tests
+- Testcontainers 1.20.1 — PostgreSQL integration tests
+- Vitest 2.1 — frontend unit tests
+- Testing Library React 16 — component tests
+- k6 — load/performance tests (`.github/workflows/perf.yml`)
+- frontend-maven-plugin — embeds Node/npm and builds React during `mvn package`
+- maven-resources-plugin — copies `frontend/dist` into Spring static resources
+- SpotBugs + Checkstyle — static analysis on `mvn verify` (non-blocking)
+- Docker multi-stage build — `Dockerfile` + `docker-compose.yml`
+## Key Dependencies
+- PostgreSQL driver + Flyway — primary persistence
+- hypersistence-utils-hibernate-63 — JSONB and custom type support
+- Spring Security + custom `ApiKeyAuthFilter` — API authentication
+- HikariCP (via Spring Boot) — connection pooling
+- Spring Actuator — health/metrics endpoints
+- `@tanstack/react-query` — data fetching hooks in `frontend/src/hooks/`
+- `antd` + `@ant-design/icons` — layout, tables, forms, spinners
+## Configuration
+- Backend: `src/main/resources/application.yml` (local defaults), `application-docker.yml` (container profile)
+- Docker: `.env.example` → `docker-compose.yml` env vars (`POSTGRES_*`, `APP_API_KEY`)
+- Frontend: `VITE_API_KEY` via Vite env (`frontend/src/services/apiClient.ts`)
+- `pom.xml` — Java deps, Maven plugins, frontend build integration
+- `frontend/vite.config.ts` — Vite/React plugin config
+- `frontend/tsconfig.json` — TypeScript compiler options
+- `checkstyle.xml` — Java style rules
+## Platform Requirements
+- Java 21 JDK
+- Maven 3.x
+- Node 20+ (or rely on frontend-maven-plugin to install Node during Maven build)
+- Docker optional but recommended for PostgreSQL (`docker compose up db`)
+- Docker Compose or container runtime (multi-stage `Dockerfile`)
+- PostgreSQL 16
+- Single JAR serves API + static React SPA on port 8080
+<!-- gsd-stack-end -->
+
+<!-- gsd-conventions-start source:CONVENTIONS.md -->
+## Conventions
+
+## Naming Patterns
+- PascalCase for classes and records: `InteractionDetailResponse`, `GlobalExceptionHandler`
+- camelCase for methods and fields
+- Package naming: reverse-domain + layer (`com.llmanalytics.api.controller`)
+- Request/response DTOs suffixed: `*Request`, `*Response`, `*Params`
+- PascalCase for components: `InteractionsList.tsx`, `ProjectSelector.tsx`
+- camelCase for functions, hooks, services: `useDashboard.ts`, `apiClient.ts`
+- Types/interfaces in `frontend/src/types/api.ts` — PascalCase names matching API DTOs
+- snake_case table/column names in Flyway migrations
+- `normalised_name` columns for case-insensitive uniqueness
+## Code Style
+- Checkstyle enforced via `checkstyle.xml` on `mvn verify` (`failsOnError: false`)
+- 4-space indentation (standard Java)
+- Constructor injection preferred over field injection in controllers/services
+- Prettier — `npm run format` in frontend (`prettier --write src`)
+- ESLint — `npm run lint` with TypeScript ESLint + react-hooks + jsx-a11y plugins
+- Java DTOs often Java records (immutable API contracts)
+- Lombok `@RequiredArgsConstructor` on controllers/services with `final` dependencies
+## Import Organization
+- Standard Java package order: `com.llmanalytics.*`, then third-party, then `java.*`/`jakarta.*`
+- No wildcard imports in reviewed controller/service files
+- React imports first, then third-party (antd, react-query), then local relative imports
+- Type-only imports use `import type` where applicable (`apiClient.ts`)
+## Error Handling
+- Domain exceptions: `EntityNotFoundException`, `DuplicateNameException` in `domain/service/exception/`
+- Controllers do not catch — delegated to `GlobalExceptionHandler`
+- Validation via Jakarta annotations + `@Valid` on request bodies
+- Generic catch-all logs and returns sanitized 500 message
+- Axios response interceptor wraps API errors with `ErrorEnvelope`
+- `unwrap()` helper extracts `SuccessEnvelope.data` for typed responses
+- React Query hooks rely on thrown errors for error UI states
+## Logging
+- SLF4J via Lombok `@Slf4j`
+- Used primarily in `GlobalExceptionHandler` for unhandled exceptions
+- Spring Security logging at WARN in `application.yml`
+- No verbose logging in happy-path service methods
+- Error-level logging on unexpected exceptions only
+## Comments
+- Minimal inline comments — code is largely self-documenting
+- SQL migrations include section headers (`-- Projects`, `-- Interactions`)
+- README documents spec-kit workflow, not inline in code
+- Sparse — public API documented via REST semantics and DTO field names
+## Function Design
+- `@Transactional` at service class or method level for writes
+- Private helper methods for mapping entities to DTOs within services
+- Repository access isolated to service layer (controllers never touch repositories)
+- Lazy-loaded page components in `App.tsx` with Suspense fallback
+- Custom hooks encapsulate React Query keys and fetch logic
+- Presentational chart components receive typed props from pages
+## Module Design
+- Controllers → services → repositories (strict one-way)
+- DTOs live in `api.dto`, entities in `domain.model` — no entity exposure in API
+- Config/security in `config`, seeding in `infra`
+- Pages compose hooks + components; hooks call services
+- Shared project selection via `ProjectContext` provider
+- API types centralized in `types/api.ts`
+- All successful JSON responses use `{ "data": T }` envelope (`SuccessEnvelope`)
+- Errors use `{ "error": code, "message": "...", "fieldErrors": [...] }` shape
+<!-- gsd-conventions-end -->
+
+<!-- gsd-architecture-start source:ARCHITECTURE.md -->
+## Architecture
+
+## Pattern Overview
+- Single deployable JAR serves API and static frontend
+- Domain hierarchy: Project → Experiment → Iteration → Interaction (+ ToolCalls)
+- Stateless API authentication via API key
+- Ingest-on-write: clients POST full interaction payloads; server upserts hierarchy entities
+- Read-optimized dashboard/comparison queries via dedicated query services
+## Layers
+- Purpose: HTTP endpoints, request validation, response envelopes
+- Contains: `@RestController` classes in `com.llmanalytics.api.controller`
+- Depends on: domain services, DTOs
+- Used by: React frontend, external ingest clients
+- Purpose: Business logic, transactions, ingest orchestration, aggregations
+- Contains: `com.llmanalytics.domain.service.*` (e.g. `InteractionService`, `DashboardService`, `ComparisonService`)
+- Depends on: repositories, other services
+- Used by: controllers
+- Purpose: JPA entities and Spring Data repositories
+- Contains: `com.llmanalytics.domain.model`, `com.llmanalytics.domain.repository`
+- Depends on: PostgreSQL via Hibernate
+- Used by: domain services
+- Purpose: Cross-cutting technical concerns (security, seed data, type converters)
+- Contains: `com.llmanalytics.config`, `com.llmanalytics.infra`
+- Depends on: Spring framework
+- Used by: entire backend
+- Purpose: Dashboard, comparison, interaction browsing UI
+- Contains: pages, hooks, services, chart components under `frontend/src/`
+- Depends on: REST API via Axios + React Query
+- Used by: browser clients
+## Data Flow
+- Server: stateless; all state in PostgreSQL
+- Client: React Query cache + `ProjectContext` for selected project
+## Key Abstractions
+- Purpose: Consistent JSON API response shape
+- Examples: `SuccessEnvelope.of(data)`, `ErrorEnvelope.withFieldErrors(...)`
+- Pattern: Wrapper types in `com.llmanalytics.api`
+- Purpose: Find-or-create named entities with normalized names
+- Examples: `ProjectService`, `ExperimentService`, `IterationService`
+- Pattern: `@Transactional` services with duplicate-name exceptions
+- Purpose: Separate write path from read/query complexity
+- Examples: `InteractionService` (ingest/delete) vs `InteractionQueryService` (list/filter/detail)
+- Pattern: Dedicated query service with filter DTOs
+- Purpose: Isolate HTTP from UI components
+- Examples: `dashboardService.ts` + `useDashboard.ts`
+- Pattern: Axios client → React Query hook → page component
+## Entry Points
+- Location: `com.llmanalytics.LlmAnalyticsApplication`
+- Triggers: `java -jar app.jar` or Spring Boot run
+- Responsibilities: Bootstraps Spring context, Flyway migrations, serves API + static files
+- Location: `com.llmanalytics.api.controller.*`
+- Routes: `/api/projects`, `/api/interactions`, `/api/dashboard`, `/api/comparison`, `/api/admin`
+- Triggers: HTTP requests with valid API key
+- Location: `frontend/src/main.tsx` → `App.tsx`
+- Triggers: Browser load
+- Responsibilities: Router setup, lazy-loaded pages, global layout
+## Error Handling
+- Validation errors → 422 with field errors (`GlobalExceptionHandler.handleValidation`)
+- `EntityNotFoundException` → 404
+- `DuplicateNameException` → 409
+- Unhandled → 500 with generic message (logged server-side)
+- Frontend: Axios interceptor attaches `ErrorEnvelope` to rejected promises
+## Cross-Cutting Concerns
+- SLF4J via Lombok `@Slf4j` on handlers/services
+- Errors logged in generic exception handler
+- Jakarta Bean Validation on request DTOs (`@Valid`, `@NotNull`, etc.)
+- Controller-level `@DateTimeFormat` for query params
+- `ApiKeyAuthFilter` — SHA-256 hash comparison, constant-time `MessageDigest.isEqual`
+- Spring Security permits non-API routes; `/api/**` requires authentication
+- `SpaFallbackController` forwards non-API routes to `index.html` for client-side routing
+<!-- gsd-architecture-end -->
+
+<!-- gsd-skills-start source:skills/ -->
+## Project Skills
+
+No project skills found. Add skills to any of: `.cursor/skills/`, `.agents/skills/`, `.cursor/skills/`, `.github/skills/`, or `.codex/skills/` with a `SKILL.md` index file.
+<!-- gsd-skills-end -->
+
+<!-- gsd-workflow-start source:GSD defaults -->
+## GSD Workflow Enforcement
+
+Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.
+
+Use these entry points:
+- `/gsd-quick` for small fixes, doc updates, and ad-hoc tasks
+- `/gsd-debug` for investigation and bug fixing
+- `/gsd-execute-phase` for planned phase work
+
+Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
+<!-- gsd-workflow-end -->
+
+
+
+<!-- gsd-profile-start -->
+## Developer Profile
+
+> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
+> This section is managed by `generate-claude-profile` -- do not edit manually.
+<!-- gsd-profile-end -->

@@ -79,34 +79,43 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Phase 1 | Pending |
-| DATA-02 | Phase 1 | Pending |
-| DATA-03 | Phase 1 | Pending |
-| DATA-04 | Phase 1 | Pending |
-| IMP-01 | Phase 3 | Pending |
-| IMP-02 | Phase 2 | Pending |
-| IMP-03 | Phase 2 | Pending |
-| IMP-04 | Phase 2 | Pending |
-| IMP-05 | Phase 2 | Pending |
-| IMP-06 | Phase 2 | Pending |
-| IMP-07 | Phase 2 | Pending |
-| IMP-08 | Phase 2 | Pending |
-| DOC-01 | Phase 3 | Pending |
-| DOC-02 | Phase 3 | Pending |
-| UI-01 | Phase 4 | Pending |
-| UI-02 | Phase 4 | Pending |
-| UI-03 | Phase 4 | Pending |
-| UI-04 | Phase 4 | Pending |
-| UI-05 | Phase 4 | Pending |
-| CMP-01 | Phase 5 | Pending |
-| CMP-02 | Phase 5 | Pending |
-| CMP-03 | Phase 5 | Pending |
+| DATA-01 | Phase 1: Project Source Metadata | Pending |
+| DATA-02 | Phase 1: Project Source Metadata | Pending |
+| DATA-03 | Phase 1: Project Source Metadata | Pending |
+| DATA-04 | Phase 1: Project Source Metadata | Pending |
+| IMP-02 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-03 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-04 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-05 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-06 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-07 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-08 | Phase 2: CSV Parser & Import Service | Pending |
+| IMP-01 | Phase 3: Import API & Sample File | Pending |
+| DOC-01 | Phase 3: Import API & Sample File | Pending |
+| DOC-02 | Phase 3: Import API & Sample File | Pending |
+| UI-01 | Phase 4: Dashboard Upload UI | Pending |
+| UI-02 | Phase 4: Dashboard Upload UI | Pending |
+| UI-03 | Phase 4: Dashboard Upload UI | Pending |
+| UI-04 | Phase 4: Dashboard Upload UI | Pending |
+| UI-05 | Phase 4: Dashboard Upload UI | Pending |
+| CMP-01 | Phase 5: Cross-Project Comparison UX | Pending |
+| CMP-02 | Phase 5: Cross-Project Comparison UX | Pending |
+| CMP-03 | Phase 5: Cross-Project Comparison UX | Pending |
 
 **Coverage:**
 - v1 requirements: 21 total
 - Mapped to phases: 21
 - Unmapped: 0 ✓
 
+**Phase summary:**
+| Phase | Requirements | Count |
+|-------|--------------|-------|
+| 1. Project Source Metadata | DATA-01, DATA-02, DATA-03, DATA-04 | 4 |
+| 2. CSV Parser & Import Service | IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08 | 7 |
+| 3. Import API & Sample File | IMP-01, DOC-01, DOC-02 | 3 |
+| 4. Dashboard Upload UI | UI-01, UI-02, UI-03, UI-04, UI-05 | 5 |
+| 5. Cross-Project Comparison UX | CMP-01, CMP-02, CMP-03 | 3 |
+
 ---
 *Requirements defined: 2026-06-17*
-*Last updated: 2026-06-17 after initialization*
+*Last updated: 2026-06-17 after roadmap creation*
