@@ -37,7 +37,7 @@ class CrossProjectComparisonControllerTest {
     void compare_homeAndPeer_returns200() throws Exception {
         UUID homeId = UUID.randomUUID();
         UUID peerId = UUID.randomUUID();
-        when(crossProjectComparisonService.compare(anyList(), anyList())).thenReturn(List.of(
+        when(crossProjectComparisonService.compare(any(), any())).thenReturn(List.of(
                 metric(homeId, "home"),
                 metric(peerId, "peer")
         ));
@@ -54,7 +54,7 @@ class CrossProjectComparisonControllerTest {
     @Test
     void compare_oneId_returns400() throws Exception {
         UUID homeId = UUID.randomUUID();
-        when(crossProjectComparisonService.compare(anyList(), anyList()))
+        when(crossProjectComparisonService.compare(any(), any()))
                 .thenThrow(new IllegalArgumentException("Cross-project comparison requires at least 2 iteration IDs"));
 
         mockMvc.perform(get("/api/cross-project-comparison")
@@ -65,7 +65,7 @@ class CrossProjectComparisonControllerTest {
 
     @Test
     void compare_unknownId_returns404() throws Exception {
-        when(crossProjectComparisonService.compare(anyList(), anyList()))
+        when(crossProjectComparisonService.compare(any(), any()))
                 .thenThrow(new EntityNotFoundException("Iteration not found"));
 
         mockMvc.perform(get("/api/cross-project-comparison")

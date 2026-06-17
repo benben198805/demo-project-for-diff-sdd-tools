@@ -49,7 +49,7 @@ public class PeerProjectCsvParser {
                      .setSkipHeaderRecord(true)
                      .setIgnoreEmptyLines(true)
                      .setTrim(true)
-                     .get()
+                     .build()
                      .parse(reader)) {
 
             validateHeaders(parser.getHeaderMap().keySet());
