@@ -3,6 +3,7 @@ package com.llmanalytics.domain.service;
 import com.llmanalytics.api.dto.ExperimentResponse;
 import com.llmanalytics.api.dto.ProjectResponse;
 import com.llmanalytics.domain.model.Project;
+import com.llmanalytics.domain.model.ProjectSourceType;
 import com.llmanalytics.domain.repository.ExperimentRepository;
 import com.llmanalytics.domain.repository.InteractionRepository;
 import com.llmanalytics.domain.repository.ProjectRepository;
@@ -32,13 +33,18 @@ public class ProjectService {
     }
 
     public Project findOrCreate(String name, String description) {
+        return findOrCreate(name, description, ProjectSourceType.OWN);
+    }
+
+    public Project findOrCreate(String name, String description, ProjectSourceType sourceType) {
         String normalised = normalise(name);
-        return projectRepository.findByNormalisedName(normalised)
+        return projectRepository.findByNormalisedNameAndSourceType(normalised, sourceType)
                 .orElseGet(() -> {
                     Project project = Project.builder()
                             .name(name)
                             .normalisedName(normalised)
                             .description(description)
+                            .sourceType(sourceType)
                             .build();
                     return projectRepository.save(project);
                 });
@@ -46,13 +52,14 @@ public class ProjectService {
 
     public ProjectResponse create(String name, String description) {
         String normalised = normalise(name);
-        if (projectRepository.findByNormalisedName(normalised).isPresent()) {
+        if (projectRepository.findByNormalisedNameAndSourceType(normalised, ProjectSourceType.OWN).isPresent()) {
             throw new DuplicateNameException("Project with name '" + name + "' already exists");
         }
         Project project = Project.builder()
                 .name(name)
                 .normalisedName(normalised)
                 .description(description)
+                .sourceType(ProjectSourceType.OWN)
                 .build();
         project = projectRepository.save(project);
         return toResponse(project);
