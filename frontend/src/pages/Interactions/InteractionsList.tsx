@@ -3,6 +3,7 @@ import { Col, DatePicker, Input, Row, Select, Table, Typography } from 'antd';
 import type { TablePaginationConfig } from 'antd/es/table';
 import type { InteractionSummaryResponse } from '../../types/api';
 import { useInteractions } from '../../hooks/useInteractions';
+import { useProjectContext } from '../../context/ProjectContext';
 import InteractionDetailDrawer from './InteractionDetailDrawer';
 
 const { Title } = Typography;
@@ -11,6 +12,7 @@ const { RangePicker } = DatePicker;
 const MODELS = ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'claude-3-5-sonnet-20241022', 'claude-3-haiku-20240307', 'gemini-1.5-pro', 'gemini-1.5-flash'];
 
 const InteractionsList: React.FC = () => {
+    const { selectedProjectId } = useProjectContext();
     const [model, setModel] = useState<string | undefined>();
     const [dateRange, setDateRange] = useState<[string, string] | null>(null);
     const [minLatency, setMinLatency] = useState<number | undefined>();
@@ -19,7 +21,15 @@ const InteractionsList: React.FC = () => {
     const [pageSize, setPageSize] = useState(20);
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
+    const projectKey = selectedProjectId ?? '';
+    const [pageProjectKey, setPageProjectKey] = useState(projectKey);
+    if (projectKey !== pageProjectKey) {
+        setPageProjectKey(projectKey);
+        setPage(0);
+    }
+
     const filters = {
+        projectId: selectedProjectId ?? undefined,
         model,
         from: dateRange?.[0],
         to: dateRange?.[1],
@@ -29,7 +39,7 @@ const InteractionsList: React.FC = () => {
         size: pageSize,
     };
 
-    const { data, isLoading } = useInteractions(filters);
+    const { data, isLoading, isFetching } = useInteractions(filters);
 
     const columns = [
         {
@@ -96,7 +106,7 @@ const InteractionsList: React.FC = () => {
                 dataSource={data?.content ?? []}
                 columns={columns}
                 rowKey="id"
-                loading={isLoading}
+                loading={isLoading || isFetching}
                 pagination={{
                     current: page + 1,
                     pageSize,

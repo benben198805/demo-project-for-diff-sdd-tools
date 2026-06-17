@@ -91,4 +91,15 @@ class InteractionQueryServiceTest {
         assertThat(result.getContent()).isEmpty();
         assertThat(result.getTotalElements()).isEqualTo(0);
     }
+
+    @Test
+    void findAll_projectIdFilter_buildSpec() {
+        when(interactionRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
+
+        UUID projectId = UUID.randomUUID();
+        var params = new InteractionFilterParams(null, null, null, projectId, null, null, null, null, 0, 20, null);
+        service.findAll(params);
+
+        verify(interactionRepository).findAll(any(Specification.class), any(Pageable.class));
+    }
 }
