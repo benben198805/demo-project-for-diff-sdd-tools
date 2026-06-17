@@ -48,6 +48,8 @@ management:
 app:
   security:
     api-key: dev-key-change-in-production
+  import:
+    max-file-size-bytes: 10485760
 
 logging:
   level:
