@@ -29,6 +29,25 @@ The system SHALL expose `POST /api/peer-projects/import` accepting `multipart/fo
 - **WHEN** a request lacks a valid `X-API-Key` header
 - **THEN** the system returns HTTP 401
 
+#### Scenario: File exceeds row limit
+
+- **WHEN** a CSV contains more than 1000 data rows (excluding header)
+- **THEN** the system returns HTTP 413 with a message stating the v1 limit of 1000 rows
+
+### Requirement: Home project merge on matching project_name
+
+When `homeProjectId` is provided on import, rows whose `project_name` normalises to the home project's name SHALL be ingested into that home project. The system MUST NOT reject import solely because `project_name` matches the home project. Rows with a different `project_name` SHALL create or merge peer projects via standard ingest behaviour. The import response SHALL include `homeProjectRowsImported` counting rows merged into the home project.
+
+#### Scenario: Rows augment home project
+
+- **WHEN** a client posts a CSV with `homeProjectId` set to project "My Bot" and 2 rows have `project_name` "My Bot" and 3 rows have `project_name` "Other Bot"
+- **THEN** the system imports all 5 rows, returns `homeProjectRowsImported: 2`, and lists both project names in `projectsAffected`
+
+#### Scenario: All rows target home project
+
+- **WHEN** every row's `project_name` matches the home project name
+- **THEN** the system imports all rows into the home project and returns `homeProjectRowsImported` equal to `rowsImported`
+
 ### Requirement: CSV column schema for peer project import
 
 The import SHALL require columns: `project_name`, `experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`. The import SHALL accept optional columns: `project_description`, `experiment_description`, `iteration_description`, `prompt`, `tools_called`. Date values MUST be ISO-8601 offset datetimes. `tokens_in` and `tokens_out` MUST be non-negative integers.

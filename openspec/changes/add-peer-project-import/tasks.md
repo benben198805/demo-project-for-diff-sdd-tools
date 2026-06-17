@@ -1,17 +1,17 @@
 ## 1. Backend — DTOs and CSV parsing
 
 - [ ] 1.1 Add OpenCSV (or Apache Commons CSV) dependency to `pom.xml` if not already present
-- [ ] 1.2 Create `PeerProjectImportResponse`, `PeerProjectImportError`, and `CrossProjectIterationMetrics` DTOs at `src/main/java/com/llmanalytics/api/dto/`
+- [ ] 1.2 Create `PeerProjectImportResponse`, `PeerProjectImportError`, and `CrossProjectIterationMetrics` DTOs at `src/main/java/com/llmanalytics/api/dto/` (include `homeProjectRowsImported` on import response)
 - [ ] 1.3 Create `PeerProjectCsvParser` service: parse UTF-8 CSV, validate required headers, map rows to `CreateInteractionRequest`, collect per-row errors at `src/main/java/com/llmanalytics/domain/service/PeerProjectCsvParser.java`
 - [ ] 1.4 Create unit tests for `PeerProjectCsvParser` covering valid rows, missing columns, bad dates, bad JSON in `tools_called`, and empty file at `src/test/java/com/llmanalytics/service/PeerProjectCsvParserTest.java`
 
 ## 2. Backend — Peer project import API
 
-- [ ] 2.1 Create `PeerProjectImportService`: iterate parsed rows, call `InteractionService.ingest`, aggregate success/failure summary at `src/main/java/com/llmanalytics/domain/service/PeerProjectImportService.java`
-- [ ] 2.2 Create unit tests for `PeerProjectImportService` covering full success, partial failure, and ingest exception handling at `src/test/java/com/llmanalytics/service/PeerProjectImportServiceTest.java`
-- [ ] 2.3 Implement `PeerProjectController` with `POST /api/peer-projects/import` (multipart `file`) and `GET /api/peer-projects/import-template` (CSV attachment) at `src/main/java/com/llmanalytics/api/controller/PeerProjectController.java`
+- [ ] 2.1 Create `PeerProjectImportService`: enforce 1000-row limit, accept optional `homeProjectId`, merge matching `project_name` rows into home project, call `InteractionService.ingest`, return `homeProjectRowsImported` in summary at `src/main/java/com/llmanalytics/domain/service/PeerProjectImportService.java`
+- [ ] 2.2 Create unit tests for `PeerProjectImportService` covering full success, partial failure, home-project merge, 1000-row rejection, and ingest exception handling at `src/test/java/com/llmanalytics/service/PeerProjectImportServiceTest.java`
+- [ ] 2.3 Implement `PeerProjectController` with `POST /api/peer-projects/import` (multipart `file`, optional `homeProjectId`) and `GET /api/peer-projects/import-template` (CSV attachment) at `src/main/java/com/llmanalytics/api/controller/PeerProjectController.java`
 - [ ] 2.4 Add classpath resource or inline builder for `peer-project-import-template.csv` with headers and 2+ example rows at `src/main/resources/templates/peer-project-import-template.csv`
-- [ ] 2.5 Create MockMVC tests for import (200 success, 422 missing columns, 401 no API key) and template download (200 + Content-Disposition) at `src/test/java/com/llmanalytics/api/PeerProjectControllerTest.java`
+- [ ] 2.5 Create MockMVC tests for import (200 success, 422 missing columns, 413 over 1000 rows, 401 no API key, home project merge with `homeProjectId`) and template download (200 + Content-Disposition) at `src/test/java/com/llmanalytics/api/PeerProjectControllerTest.java`
 
 ## 3. Backend — Cross-project comparison API
 
@@ -23,12 +23,12 @@
 ## 4. Frontend — Services and types
 
 - [ ] 4.1 Add `PeerProjectImportResponse`, `CrossProjectIterationMetrics` types to `frontend/src/types/api.ts`
-- [ ] 4.2 Create `peerProjectService.ts` with `importPeerProject(file)` and `downloadImportTemplate()` at `frontend/src/services/peerProjectService.ts`
+- [ ] 4.2 Create `peerProjectService.ts` with `importPeerProject(file, homeProjectId?)` (pass selected home project from context) and `downloadImportTemplate()` at `frontend/src/services/peerProjectService.ts`
 - [ ] 4.3 Extend `comparisonService.ts` with `fetchCrossProjectComparison(homeIds, peerIds)` calling `/cross-project-comparison` at `frontend/src/services/comparisonService.ts`
 
 ## 5. Frontend — Comparison page UX
 
-- [ ] 5.1 Create `PeerProjectImport` component: Upload button (Ant Design `Upload`), template download link, import result display at `frontend/src/components/PeerProjectImport.tsx`
+- [ ] 5.1 Create `PeerProjectImport` component: Upload button (Ant Design `Upload`), template download link, import result display including `homeProjectRowsImported` when present; pass `homeProjectId` from `ProjectContext` at `frontend/src/components/PeerProjectImport.tsx`
 - [ ] 5.2 Update `Comparison.tsx`: split selectors into Home project (experiment/iterations) and Peer project (project picker + experiment/iterations or post-import refresh); wire cross-project API when peer iterations selected
 - [ ] 5.3 Update charts/table legends to show home vs peer role labels from API response
 - [ ] 5.4 Add Vitest tests for `PeerProjectImport` (upload triggers API, template link, error display) at `frontend/src/components/PeerProjectImport.test.tsx`
