@@ -63,11 +63,17 @@ Plans:
   5. Parser streams CSV without loading the full file into memory and enforces configurable max file size (~10 MB)
 
 **Plans**: 3 plans
-
 Plans:
+**Wave 1**
 
 - [ ] 02-01: `CsvParser` + `CsvInteractionRow` — Apache Commons CSV, header validation, ISO-8601 dates, UTF-8/BOM handling
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 02-02: `ImportService` — per-row ingest orchestration, error aggregation, no class-level `@Transactional`
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 02-03: Unit tests — fixture CSVs for valid rows, header rejection, partial success, and date validation
 
 ### Phase 3: Import API & Sample File
