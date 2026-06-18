@@ -1,25 +1,36 @@
-import React, { useState } from 'react';
-import { Alert, Card, Col, Row, Select, Spin, Table, Typography } from 'antd';
+import React, { useMemo, useState } from 'react';
+import { Alert, Button, Card, Col, Row, Select, Space, Spin, Table, Tag, Typography } from 'antd';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
     RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
 } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { useComparison } from '../../hooks/useComparison';
-import type { ExperimentResponse, IterationResponse, ProjectResponse, SuccessEnvelope } from '../../types/api';
-import apiClient from '../../services/apiClient';
+import type { ExperimentResponse, IterationResponse, PagedResponse, ProjectResponse, SuccessEnvelope } from '../../types/api';
+import apiClient, { unwrap } from '../../services/apiClient';
+import {
+    type ComparisonBasketItem,
+    formatComparisonLabel,
+    formatProjectOptionLabel,
+    isExternalProject,
+} from './comparisonUtils';
 
 const { Title } = Typography;
 
 const Comparison: React.FC = () => {
     const [selectedProject, setSelectedProject] = useState<string | undefined>();
     const [selectedExperiment, setSelectedExperiment] = useState<string | undefined>();
-    const [selectedIterationIds, setSelectedIterationIds] = useState<string[]>([]);
+    const [pendingIterationIds, setPendingIterationIds] = useState<string[]>([]);
+    const [basket, setBasket] = useState<ComparisonBasketItem[]>([]);
 
     const projects = useQuery<ProjectResponse[]>({
         queryKey: ['projects'],
-        queryFn: (): Promise<ProjectResponse[]> =>
-            apiClient.get<SuccessEnvelope<ProjectResponse[]>>('/projects').then(r => r.data.data),
+        queryFn: async (): Promise<ProjectResponse[]> => {
+            const res = await apiClient.get<SuccessEnvelope<PagedResponse<ProjectResponse>>>(
+                '/projects?size=100'
+            );
+            return unwrap(res).content;
+        },
     });
 
     const experiments = useQuery<ExperimentResponse[]>({
@@ -36,10 +47,61 @@ const Comparison: React.FC = () => {
         enabled: !!selectedExperiment,
     });
 
-    const { data: metrics, isLoading } = useComparison(selectedIterationIds);
+    const basketIterationIds = useMemo(() => basket.map((item) => item.iterationId), [basket]);
+    const { data: metrics, isLoading } = useComparison(basketIterationIds);
+
+    const displayNameByIterationId = useMemo(
+        () => new Map(basket.map((item) => [item.iterationId, formatComparisonLabel(item)])),
+        [basket]
+    );
+
+    const enrichedMetrics = useMemo(
+        () => metrics?.map((metric) => ({
+            ...metric,
+            displayName: displayNameByIterationId.get(metric.iterationId) ?? metric.iterationName,
+        })),
+        [metrics, displayNameByIterationId]
+    );
+
+    const handleProjectChange = (projectId: string) => {
+        setSelectedProject(projectId);
+        setSelectedExperiment(undefined);
+        setPendingIterationIds([]);
+    };
+
+    const handleExperimentChange = (experimentId: string) => {
+        setSelectedExperiment(experimentId);
+        setPendingIterationIds([]);
+    };
+
+    const handleAddToComparison = () => {
+        const project = projects.data?.find((p) => p.id === selectedProject);
+        if (!project || pendingIterationIds.length === 0) {
+            return;
+        }
+
+        const newItems: ComparisonBasketItem[] = pendingIterationIds
+            .filter((id) => !basket.some((item) => item.iterationId === id))
+            .map((id) => {
+                const iteration = iterations.data?.find((i) => i.id === id);
+                return {
+                    iterationId: id,
+                    iterationName: iteration?.name ?? id,
+                    projectName: project.name,
+                    sourceType: project.sourceType,
+                };
+            });
+
+        setBasket((prev) => [...prev, ...newItems]);
+        setPendingIterationIds([]);
+    };
+
+    const handleRemoveFromBasket = (iterationId: string) => {
+        setBasket((prev) => prev.filter((item) => item.iterationId !== iterationId));
+    };
 
     const columns = [
-        { title: 'Iteration', dataIndex: 'iterationName', key: 'iterationName' },
+        { title: 'Iteration', dataIndex: 'displayName', key: 'displayName' },
         { title: 'Avg Latency (ms)', dataIndex: 'avgLatencyMs', key: 'avgLatencyMs', render: (v: number | null) => v?.toFixed(0) ?? '-' },
         { title: 'Avg Tokens In', dataIndex: 'avgTokensIn', key: 'avgTokensIn', render: (v: number | null) => v?.toFixed(0) ?? '-' },
         { title: 'Avg Tokens Out', dataIndex: 'avgTokensOut', key: 'avgTokensOut', render: (v: number | null) => v?.toFixed(0) ?? '-' },
@@ -48,21 +110,23 @@ const Comparison: React.FC = () => {
         { title: 'Interactions', dataIndex: 'interactionCount', key: 'interactionCount' },
     ];
 
-    const barData = metrics?.map((m) => ({
-        name: m.iterationName,
+    const barData = enrichedMetrics?.map((m) => ({
+        name: m.displayName,
         avgLatencyMs: m.avgLatencyMs ?? 0,
         avgTokensIn: m.avgTokensIn ?? 0,
         avgTokensOut: m.avgTokensOut ?? 0,
     }));
 
-    const radarData = metrics && metrics.length >= 2 ? [
-        { metric: 'Latency', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgLatencyMs ?? 0])) },
-        { metric: 'Tokens In', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgTokensIn ?? 0])) },
-        { metric: 'Tokens Out', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgTokensOut ?? 0])) },
-        { metric: 'Tool Rate', ...Object.fromEntries(metrics.map(m => [m.iterationName, (m.toolCallRate ?? 0) * 100])) },
+    const radarData = enrichedMetrics && enrichedMetrics.length >= 2 ? [
+        { metric: 'Latency', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, m.avgLatencyMs ?? 0])) },
+        { metric: 'Tokens In', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, m.avgTokensIn ?? 0])) },
+        { metric: 'Tokens Out', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, m.avgTokensOut ?? 0])) },
+        { metric: 'Tool Rate', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, (m.toolCallRate ?? 0) * 100])) },
     ] : [];
 
     const RADAR_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96'];
+
+    const selectedProjectData = projects.data?.find((p) => p.id === selectedProject);
 
     return (
         <div>
@@ -74,8 +138,23 @@ const Comparison: React.FC = () => {
                         style={{ width: '100%' }}
                         placeholder="Select Project"
                         loading={projects.isLoading}
-                        onChange={(v) => { setSelectedProject(v); setSelectedExperiment(undefined); setSelectedIterationIds([]); }}
-                        options={projects.data?.map((p) => ({ label: p.name, value: p.id })) ?? []}
+                        value={selectedProject}
+                        onChange={handleProjectChange}
+                        options={projects.data?.map((p) => ({
+                            label: formatProjectOptionLabel(p),
+                            value: p.id,
+                        })) ?? []}
+                        optionRender={(option) => {
+                            const project = projects.data?.find((p) => p.id === option.value);
+                            return (
+                                <Space>
+                                    <span>{option.label}</span>
+                                    {project && isExternalProject(project) && (
+                                        <Tag color="orange">External</Tag>
+                                    )}
+                                </Space>
+                            );
+                        }}
                         aria-label="Select Project"
                     />
                 </Col>
@@ -85,7 +164,8 @@ const Comparison: React.FC = () => {
                         placeholder="Select Experiment"
                         loading={experiments.isLoading}
                         disabled={!selectedProject}
-                        onChange={(v) => { setSelectedExperiment(v); setSelectedIterationIds([]); }}
+                        value={selectedExperiment}
+                        onChange={handleExperimentChange}
                         options={experiments.data?.map((e) => ({ label: e.name, value: e.id })) ?? []}
                         aria-label="Select Experiment"
                     />
@@ -94,20 +174,57 @@ const Comparison: React.FC = () => {
                     <Select
                         mode="multiple"
                         style={{ width: '100%' }}
-                        placeholder="Select Iterations (2+)"
+                        placeholder="Select iterations to add"
                         loading={iterations.isLoading}
                         disabled={!selectedExperiment}
-                        onChange={setSelectedIterationIds}
+                        value={pendingIterationIds}
+                        onChange={setPendingIterationIds}
                         options={iterations.data?.map((i) => ({ label: i.name, value: i.id })) ?? []}
                         aria-label="Select Iterations"
                     />
                 </Col>
             </Row>
 
-            {selectedIterationIds.length === 1 && (
+            <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+                <Col xs={24}>
+                    <Space wrap>
+                        <Button
+                            type="primary"
+                            onClick={handleAddToComparison}
+                            disabled={!selectedProject || !selectedExperiment || pendingIterationIds.length === 0}
+                        >
+                            Add to comparison
+                        </Button>
+                        {selectedProjectData && isExternalProject(selectedProjectData) && (
+                            <Tag color="orange">External project selected</Tag>
+                        )}
+                    </Space>
+                </Col>
+            </Row>
+
+            {basket.length > 0 && (
+                <Row style={{ marginBottom: 16 }}>
+                    <Col xs={24}>
+                        <Space wrap aria-label="Comparison basket">
+                            {basket.map((item) => (
+                                <Tag
+                                    key={item.iterationId}
+                                    closable
+                                    onClose={() => handleRemoveFromBasket(item.iterationId)}
+                                    color={item.sourceType === 'EXTERNAL' ? 'orange' : 'blue'}
+                                >
+                                    {formatComparisonLabel(item)}
+                                </Tag>
+                            ))}
+                        </Space>
+                    </Col>
+                </Row>
+            )}
+
+            {basket.length === 1 && (
                 <Alert
                     type="warning"
-                    message="Select at least 2 iterations to compare"
+                    message="Add at least one more iteration to compare"
                     style={{ marginBottom: 16 }}
                     showIcon
                 />
@@ -115,10 +232,10 @@ const Comparison: React.FC = () => {
 
             {isLoading && <Spin />}
 
-            {metrics && metrics.length >= 2 && (
+            {enrichedMetrics && enrichedMetrics.length >= 2 && (
                 <>
                     <Table
-                        dataSource={metrics}
+                        dataSource={enrichedMetrics}
                         columns={columns}
                         rowKey="iterationId"
                         pagination={false}
@@ -149,11 +266,11 @@ const Comparison: React.FC = () => {
                                         <PolarGrid />
                                         <PolarAngleAxis dataKey="metric" />
                                         <PolarRadiusAxis />
-                                        {metrics.map((m, idx) => (
+                                        {enrichedMetrics.map((m, idx) => (
                                             <Radar
                                                 key={m.iterationId}
-                                                name={m.iterationName}
-                                                dataKey={m.iterationName}
+                                                name={m.displayName}
+                                                dataKey={m.displayName}
                                                 stroke={RADAR_COLORS[idx % RADAR_COLORS.length]}
                                                 fill={RADAR_COLORS[idx % RADAR_COLORS.length]}
                                                 fillOpacity={0.3}
