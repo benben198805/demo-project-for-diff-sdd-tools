@@ -1,7 +1,7 @@
 # API Contracts — Backend
 
 **Base URL:** `/api`  
-**Authentication:** `X-API-Key` header required on all `/api/**` endpoints  
+**Authentication:** `X-API-Key` header required on all `/api/**` endpoints except `GET /api/projects/import/csv-template` (public template download)  
 **Response envelope:** `{ "data": <T>, "timestamp": "<ISO-8601>" }`  
 **Error envelope:** `{ "message": "...", "errors": [...], "timestamp": "..." }`
 
@@ -37,6 +37,58 @@ Get project by UUID.
 
 Delete project (cascades to experiments, iterations, interactions).  
 **Response:** `204 No Content`
+
+---
+
+## Project Import (CSV)
+
+Bulk-import LLM performance data with **create-or-merge by `project_name`**. See [CSV Import Format](./csv-import-format.md) for column spec.
+
+### `GET /api/projects/import/csv-template`
+
+Download the CSV import template. **No API key required.**
+
+**Response:** `200` — raw CSV file  
+**Headers:** `Content-Type: text/csv`, `Content-Disposition: attachment; filename="project-performance-import-template.csv"`
+
+### `POST /api/projects/import/csv`
+
+Upload a CSV file. Creates new projects or merges into existing projects by normalised `project_name` per row. A single file may contain rows for multiple projects.
+
+**Content-Type:** `multipart/form-data`  
+**Field:** `file` — CSV file (`.csv`)
+
+**Response:** `200` — `SuccessEnvelope<CsvImportResponse>`
+
+```json
+{
+  "data": {
+    "totalRows": 3,
+    "successCount": 2,
+    "failureCount": 1,
+    "message": null,
+    "errors": [
+      { "rowNumber": 4, "field": "model", "message": "model is required" }
+    ],
+    "projects": [
+      { "projectName": "my-external-project", "created": true, "rowsImported": 1, "rowsFailed": 1 },
+      { "projectName": "Document Summarizer", "created": false, "rowsImported": 1, "rowsFailed": 0 }
+    ]
+  }
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `totalRows` | Data rows processed (success + failure) |
+| `successCount` | Rows imported |
+| `failureCount` | Rows skipped due to validation/parse errors |
+| `message` | Info message (e.g. header-only file) |
+| `errors[]` | Row-level errors: `rowNumber`, `field`, `message` |
+| `projects[]` | Per-project summary: `projectName`, `created` (true = new project), `rowsImported`, `rowsFailed` |
+
+**Errors:** `400 BAD_REQUEST` — invalid/missing file, wrong extension, missing CSV columns  
+**Errors:** `401 UNAUTHORIZED` — missing/invalid API key
 
 ---
 
@@ -137,7 +189,7 @@ All endpoints accept optional `projectId`, `from`, `to` query params.
 
 ### `GET /api/comparison`
 
-Compare metrics across iterations.
+Compare metrics across iterations. **Cross-project:** pass iteration IDs from any projects/experiments in one request.
 
 | Param | Type | Required |
 |-------|------|----------|

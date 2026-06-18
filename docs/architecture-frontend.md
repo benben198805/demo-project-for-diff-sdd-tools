@@ -73,8 +73,9 @@ frontend/src/
 | Path | Page | Description |
 |------|------|-------------|
 | `/` | Dashboard | Summary metrics and charts |
-| `/comparison` | Comparison | Iteration metrics comparison |
-| `/interactions` | Interactions | Filterable interaction list |
+| `/comparison` | Comparison | Cross-project iteration metrics comparison |
+| `/interactions` | Interactions | Filterable interaction list (global project filter) |
+| `/import` | Import | CSV bulk import with create-or-merge by project name |
 | `*` | Redirect → `/` | Catch-all |
 
 Pages are **lazy-loaded** via `React.lazy()` with Suspense fallback.
@@ -113,6 +114,7 @@ No Redux or global store — React Query handles server cache.
 |-----------|----------|
 | `Dashboard.test.tsx` | Dashboard page rendering |
 | `Comparison.test.tsx` | Comparison page |
+| `Import.test.tsx` | Import page (upload, results, errors) |
 | `Interactions.test.tsx` | Interaction list |
 
 Run: `cd frontend && npm test`

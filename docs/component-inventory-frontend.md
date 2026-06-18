@@ -8,8 +8,9 @@
 | Component | Path | Description |
 |-----------|------|-------------|
 | `Dashboard` | `pages/Dashboard/Dashboard.tsx` | Main analytics view — summary cards + 4 charts |
-| `Comparison` | `pages/Comparison/Comparison.tsx` | Iteration comparison table |
-| `InteractionsList` | `pages/Interactions/InteractionsList.tsx` | Filterable paginated interaction table |
+| `Comparison` | `pages/Comparison/Comparison.tsx` | Cross-project iteration comparison (table + charts) |
+| `Import` | `pages/Import/Import.tsx` | CSV upload, template download, import results |
+| `InteractionsList` | `pages/Interactions/InteractionsList.tsx` | Filterable paginated interaction table (respects global project filter) |
 | `InteractionDetailDrawer` | `pages/Interactions/InteractionDetailDrawer.tsx` | Side drawer for interaction detail |
 
 ## Layout & Navigation
@@ -41,7 +42,7 @@
 | Hook | Path | Purpose |
 |------|------|---------|
 | `useDashboard` | `hooks/useDashboard.ts` | Dashboard summary + chart queries |
-| `useComparison` | `hooks/useComparison.ts` | Iteration comparison query |
+| `useComparison` | `hooks/useComparison.ts` | Iteration comparison query (2+ iteration IDs) |
 | `useInteractions` | `hooks/useInteractions.ts` | Interaction list + detail queries |
 
 ## Services (API Layer)
@@ -50,7 +51,8 @@
 |---------|------|----------------|
 | `apiClient` | `services/apiClient.ts` | Axios base + interceptors |
 | `dashboardService` | `services/dashboardService.ts` | `/api/dashboard/*` |
-| `comparisonService` | `services/comparisonService.ts` | `/api/comparison` |
+| `comparisonService` | `services/comparisonService.ts` | `/api/comparison`, iteration option loader |
+| `importService` | `services/importService.ts` | `/api/projects/import/csv`, `/api/projects/import/csv-template` |
 | `interactionsService` | `services/interactionsService.ts` | `/api/interactions`, `/api/projects` |
 
 ## Design System
@@ -64,11 +66,11 @@
 
 | Category | Count | Reusable |
 |----------|-------|----------|
-| Pages | 3 (+ 1 drawer) | Route-specific |
+| Pages | 4 (+ 1 drawer) | Route-specific |
 | Layout components | 4 | Highly reusable |
 | Chart components | 4 | Reusable with different data |
 | Hooks | 3 | Feature-specific |
-| Services | 4 | Shared across features |
+| Services | 5 | Shared across features |
 
 ---
 

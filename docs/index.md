@@ -30,7 +30,7 @@ The **LLM Performance Analytics Platform** captures and visualizes LLM interacti
 - **Stack:** React 18, TypeScript, Vite, Ant Design, TanStack Query
 - **Entry:** `frontend/src/main.tsx`
 - **Pattern:** Component-based SPA with service layer
-- **Routes:** `/`, `/comparison`, `/interactions`
+- **Routes:** `/`, `/comparison`, `/interactions`, `/import`
 
 ## Generated Documentation
 
@@ -118,7 +118,7 @@ This documentation enables AI agents to understand and extend this brownfield co
 
 ### Next Recommended BMad Step
 
-Run **`bmad-generate-project-context`** in a fresh chat to create `_bmad-output/project-context.md` — the lean implementation rules file for dev agents.
+Epic 1 (CSV Import & Cross-Project Comparison) is complete. Consider **`bmad-retrospective`** for Epic 1, or start a new PRD/feature cycle with **`bmad-create-prd`** / **`bmad-quick-dev`**.
 
 ---
 
