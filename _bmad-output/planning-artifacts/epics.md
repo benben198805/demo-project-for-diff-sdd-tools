@@ -32,7 +32,7 @@ FR1: The system SHALL provide a documented CSV file format for bulk interaction 
 FR2: The system SHALL provide a downloadable sample CSV file that demonstrates the correct format with realistic example rows.
 FR3: Users SHALL be able to upload a CSV file via the web UI to import interaction records into a selected project.
 FR4: The system SHALL parse and validate each CSV row, reporting row-level errors (line number, field, message) without silently dropping failed rows.
-FR5: Valid CSV rows SHALL be imported using the existing Project → Experiment → Iteration → Interaction hierarchy (findOrCreate pattern), consistent with POST /api/interactions behavior.
+FR5: Valid CSV rows SHALL be imported using the existing Project → Experiment → Iteration → Interaction hierarchy with **create-or-merge by project_name** (new project created, existing project merged via findOrCreate).
 FR6: The import API SHALL return a summary: total rows, successful imports, failed rows with error details.
 FR7: After import, imported interactions SHALL appear in the Interactions list, Dashboard charts, and Comparison view for the target project.
 FR8: Users SHALL be able to compare iterations from their imported project against iterations from other projects (e.g., sample data) in the existing Comparison page.
@@ -59,10 +59,13 @@ NFR10: Frontend tests SHALL cover upload success and error display using Vitest 
 
 ```
 - Reuse existing InteractionService.ingest() or extract shared row-to-interaction mapping logic — do not duplicate business rules.
-- New REST endpoint: POST /api/projects/{projectId}/import/csv (multipart/form-data) or POST /api/import/csv with projectId param — follow existing controller conventions in api/controller/.
-- DTOs as Java records in api/dto/; response wrapped in SuccessEnvelope<T>.
-- Place sample CSV at src/main/resources/samples/interactions-sample.csv and serve via GET /api/import/sample-csv or static resource.
-- Frontend: add Import entry point — new route /import or section on Interactions page with Ant Design Upload.Dragger.
+- Reuse ProjectService.findOrCreate() for project create-or-merge by `project_name` in CSV (normalised name match).
+- New REST endpoints under **project import** namespace (project identity comes from CSV, not URL path):
+  - `GET /api/projects/import/csv-template` — download CSV template (public, no API key)
+  - `POST /api/projects/import/csv` — bulk upload; create new projects or merge into existing by `project_name` per row
+- Place sample CSV at `src/main/resources/samples/project-performance-import-template.csv`
+- Import response SHOULD include per-project summary: project name, whether created or merged, rows imported/failed
+- Frontend: add Import page at `/import` with Upload.Dragger — **no required project picker** (project comes from CSV); optional filter/preview of projects in file
 - Use TanStack Query mutation for upload; invalidate dashboard/interactions/comparison queries on success.
 - CSV columns (minimum): project_name, experiment_name, iteration_name, model, tokens_in, tokens_out, started_at, ended_at. Optional: prompt, project_description, experiment_description, iteration_description, tool_name (repeatable or JSON column).
 - ISO-8601 timestamps in CSV (e.g., 2026-06-18T10:00:00Z).
@@ -75,7 +78,7 @@ NFR10: Frontend tests SHALL cover upload success and error display using Vitest 
 
 ```
 UX-DR1: Upload area SHALL use Ant Design Upload.Dragger with clear instructions: accepted format (.csv), max size guidance, and link to download sample file.
-UX-DR2: Project selector SHALL be required before upload — user must choose which project receives imported data (or create new project name from CSV if first row defines it — prefer explicit project selection for clarity).
+UX-DR2: Import page SHALL explain that **project_name in the CSV** determines create vs merge — no project selector required before upload; show help text with link to format doc and template download.
 UX-DR3: Import progress SHALL show loading state during upload; disable submit while in flight.
 UX-DR4: Results panel SHALL show: rows processed, success count, failure count, expandable list of row errors.
 UX-DR5: Empty/error states SHALL use existing EmptyState component patterns where applicable.
@@ -122,13 +125,15 @@ So that I can prepare my data correctly before uploading.
 
 **Given** I am on the Import page or API docs
 **When** I view the format specification
-**Then** I see required columns: `experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`
-**And** I see optional columns: `prompt`, `experiment_description`, `iteration_description`, `tool_name`, `tool_input`, `tool_output`
+**Then** I see required columns: `project_name`, `experiment_name`, `iteration_name`, `model`, `tokens_in`, `tokens_out`, `started_at`, `ended_at`
+**And** I see optional columns: `project_description`, `prompt`, `experiment_description`, `iteration_description`, `tool_name`, `tool_input`, `tool_output`
 **And** timestamp format is documented as ISO-8601 (e.g., `2026-06-18T10:00:00Z`)
+**And** create-or-merge rules for `project_name` are documented (new project vs merge into existing)
 
-**Given** the sample file exists at `src/main/resources/samples/interactions-sample.csv`
-**When** I call `GET /api/import/sample-csv` (or download from UI)
+**Given** the sample file exists at `src/main/resources/samples/project-performance-import-template.csv`
+**When** I call `GET /api/projects/import/csv-template` (or download from UI)
 **Then** I receive a CSV with at least 5 example rows covering multiple models and iterations
+**And** the sample includes rows for both a **new** project name and an **existing** project name (for merge demo)
 **And** the sample demonstrates one experiment with two iterations suitable for comparison testing
 
 **Given** the sample CSV is downloaded
@@ -139,27 +144,43 @@ So that I can prepare my data correctly before uploading.
 **Given** format documentation is written
 **When** a developer reads `docs/csv-import-format.md` (or inline help on Import page)
 **Then** field descriptions map 1:1 to `CreateInteractionRequest` backend fields
-**And** notes explain that `project_name` in CSV is overridden by the UI-selected target project
+**And** notes explain that each row's `project_name` drives create-or-merge — not a UI-selected project
 
 ---
 
-### Story 1.2: Backend CSV Parse & Bulk Import API
+### Story 1.2: Backend CSV Parse & Bulk Import API (Create or Merge Projects)
 
 As a **platform user** (via UI or API client),
-I want to upload a CSV file to bulk-import interactions into my project,
-So that I don't have to POST interactions one at a time.
+I want to upload a CSV file that creates new projects or merges data into existing projects by name,
+So that I can bulk-import my external performance data and compare it with platform data.
 
 **Acceptance Criteria:**
 
-**Given** a valid API key and existing project ID
-**When** I POST `multipart/form-data` with field `file` to `/api/projects/{projectId}/import/csv`
-**Then** the response is `200 OK` with `SuccessEnvelope<CsvImportResponse>` containing `totalRows`, `successCount`, `failureCount`, and `errors[]`
+**Given** a valid API key
+**When** I POST `multipart/form-data` with field `file` to `/api/projects/import/csv`
+**Then** the response is `200 OK` with `SuccessEnvelope<CsvImportResponse>` containing `totalRows`, `successCount`, `failureCount`, `errors[]`, and `projects[]` (per-project: name, created, merged, rowsImported)
 **And** each error entry includes `rowNumber`, `field` (optional), and `message`
+
+**Given** a CSV row with `project_name` that does not exist
+**When** the import runs
+**Then** a new project is created via `ProjectService.findOrCreate()`
+**And** interactions are imported under that new project
+**And** per-project summary marks `created: true`
+
+**Given** a CSV row with `project_name` matching an existing project (normalised name)
+**When** the import runs
+**Then** rows merge into the existing project (append experiments/iterations/interactions)
+**And** per-project summary marks `created: false` (merged)
+
+**Given** a CSV with rows for multiple different `project_name` values
+**When** the import runs
+**Then** each project is handled independently (create or merge per name)
+**And** summary breaks down results per project
 
 **Given** a CSV row with all required fields valid
 **When** the import runs
 **Then** an interaction is created via the same business logic as `InteractionService.ingest()`
-**And** experiment/iteration are findOrCreated under the target project
+**And** experiment/iteration are findOrCreated under the row's project
 **And** cost estimation and latency derivation match single-ingest behavior
 
 **Given** a CSV row missing required fields (e.g., empty `model`)
@@ -187,13 +208,9 @@ So that I don't have to POST interactions one at a time.
 **When** I POST to the import endpoint
 **Then** the response is `401 Unauthorized`
 
-**Given** a project ID that does not exist
-**When** I POST to the import endpoint
-**Then** the response is `404 Not Found` via `EntityNotFoundException`
-
 **Given** import unit tests
 **When** `mvn test` runs
-**Then** tests cover: all-valid file, mixed valid/invalid rows, empty file, and missing required columns
+**Then** tests cover: new project creation, merge into existing project, multi-project file, mixed valid/invalid rows, empty file
 **And** controller tests use `@WebMvcTest` with SecurityConfig + ApiKeyAuthFilter imported
 
 ---
@@ -208,16 +225,13 @@ So that I can import my CSV data without using curl or API tools.
 
 **Given** I am logged in (API key configured via `VITE_API_KEY`)
 **When** I navigate to `/import` from the main navigation
-**Then** I see an Import page with project selector, file upload area, and "Download Sample CSV" link
+**Then** I see an Import page with file upload area, format help, and "Download CSV Template" link
+**And** help text explains that `project_name` in the CSV controls create vs merge (no project picker required)
 
-**Given** I have not selected a project
-**When** I attempt to upload a file
-**Then** the upload is blocked with a validation message "Please select a project"
-
-**Given** I select a project and a valid `.csv` file
+**Given** I select a valid `.csv` file containing `project_name` column
 **When** I click Upload/Import
-**Then** a loading indicator appears and the upload POSTs to `/api/projects/{projectId}/import/csv`
-**And** on success, a results summary shows success/failure counts
+**Then** a loading indicator appears and the upload POSTs to `/api/projects/import/csv`
+**And** on success, a results summary shows total success/failure counts and per-project breakdown (created vs merged)
 **And** failed rows are listed in an expandable Ant Design table or list
 
 **Given** import completes successfully with at least one row
@@ -230,9 +244,9 @@ So that I can import my CSV data without using curl or API tools.
 **Then** a human-readable error message is shown (no stack trace)
 **And** the user can retry without refreshing the page
 
-**Given** I click "Download Sample CSV"
+**Given** I click "Download CSV Template"
 **When** the download triggers
-**Then** the browser downloads `interactions-sample.csv` from the sample endpoint
+**Then** the browser downloads `project-performance-import-template.csv` from `GET /api/projects/import/csv-template`
 
 **Given** frontend tests run
 **When** `npm test` executes Import page tests
