@@ -165,3 +165,25 @@ export interface SampleDataResponse {
   interactionCount: number
   message?: string
 }
+
+export interface CsvImportError {
+  rowNumber: number
+  field: string | null
+  message: string
+}
+
+export interface CsvImportProjectSummary {
+  projectName: string
+  created: boolean
+  rowsImported: number
+  rowsFailed: number
+}
+
+export interface CsvImportResponse {
+  totalRows: number
+  successCount: number
+  failureCount: number
+  message: string | null
+  errors: CsvImportError[]
+  projects: CsvImportProjectSummary[]
+}

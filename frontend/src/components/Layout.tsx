@@ -5,6 +5,7 @@ import {
   DashboardOutlined,
   SwapOutlined,
   UnorderedListOutlined,
+  UploadOutlined,
 } from '@ant-design/icons'
 import ProjectSelector from './ProjectSelector'
 
@@ -19,6 +20,7 @@ const menuItems = [
   { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
   { key: '/comparison', icon: <SwapOutlined />, label: 'Comparison' },
   { key: '/interactions', icon: <UnorderedListOutlined />, label: 'Interactions' },
+  { key: '/import', icon: <UploadOutlined />, label: 'Import' },
 ]
 
 export default function Layout({ children }: LayoutProps) {

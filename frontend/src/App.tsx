@@ -7,6 +7,7 @@ import { Spin } from 'antd'
 const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'))
 const Comparison = lazy(() => import('./pages/Comparison/Comparison'))
 const Interactions = lazy(() => import('./pages/Interactions/InteractionsList'))
+const Import = lazy(() => import('./pages/Import/Import'))
 
 const LoadingFallback = () => (
   <div style={{ display: 'flex', justifyContent: 'center', padding: 64 }}>
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/comparison" element={<Comparison />} />
               <Route path="/interactions" element={<Interactions />} />
+              <Route path="/import" element={<Import />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
