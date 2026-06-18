@@ -7,6 +7,10 @@ vi.mock('../../context/ProjectContext', () => ({
     useProjectContext: () => ({ selectedProjectId: null, setSelectedProjectId: vi.fn() }),
 }));
 
+vi.mock('../../components/CsvUpload', () => ({
+    default: () => <div>Upload CSV</div>,
+}));
+
 vi.mock('../../services/dashboardService', () => ({
     fetchSummary: vi.fn().mockResolvedValue({
         totalInteractions: 5,
@@ -57,5 +61,15 @@ describe('Dashboard', () => {
         expect(screen.getByText('Tokens by Model')).toBeTruthy();
         expect(screen.getByText('Latency Distribution')).toBeTruthy();
         expect(screen.getByText('Tool Usage')).toBeTruthy();
+    });
+
+    it('shows upload CSV control', () => {
+        renderDashboard();
+        expect(screen.getByText('Upload CSV')).toBeTruthy();
+    });
+
+    it('shows sample CSV download link', () => {
+        renderDashboard();
+        expect(screen.getByText(/download sample csv/i)).toBeTruthy();
     });
 });
