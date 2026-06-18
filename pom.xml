@@ -91,6 +91,13 @@
       <version>${mapstruct.version}</version>
     </dependency>
 
+    <!-- CSV parsing -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-csv</artifactId>
+      <version>1.11.0</version>
+    </dependency>
+
     <!-- Test dependencies -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -285,7 +292,6 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <jvm>/Library/Java/JavaVirtualMachines/microsoft-21.jdk/Contents/Home/bin/java</jvm>
           <includes>
             <include>**/*Test.java</include>
           </includes>

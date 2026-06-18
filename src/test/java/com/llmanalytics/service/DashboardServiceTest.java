@@ -32,7 +32,7 @@ class DashboardServiceTest {
     @Test
     void summary_withData_returnsMetrics() {
         Object[] row = {5L, 250.0, 7500L, java.math.BigDecimal.valueOf(0.05)};
-        when(interactionRepository.findSummaryMetrics(any(), any(), any())).thenReturn(row);
+        when(interactionRepository.findSummaryMetrics(any(), any(), any())).thenReturn(List.<Object[]>of(row));
 
         DashboardSummaryResponse result = dashboardService.getSummary(null, null, null);
 
@@ -43,7 +43,7 @@ class DashboardServiceTest {
     @Test
     void summary_emptyDataset_returnsZeros() {
         Object[] row = {0L, null, null, null};
-        when(interactionRepository.findSummaryMetrics(any(), any(), any())).thenReturn(row);
+        when(interactionRepository.findSummaryMetrics(any(), any(), any())).thenReturn(List.<Object[]>of(row));
 
         DashboardSummaryResponse result = dashboardService.getSummary(null, null, null);
 
