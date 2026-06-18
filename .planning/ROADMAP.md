@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Project Source Metadata** - Add `source_type` to projects schema, service layer, and API responses (completed 2026-06-17)
 - [x] **Phase 2: CSV Parser & Import Service** - Streaming CSV parse, validation, and orchestrated ingest with partial success (completed 2026-06-17)
 - [x] **Phase 3: Import API & Sample File** - Multipart upload endpoint, sample CSV download, integration tests (completed 2026-06-17)
-- [ ] **Phase 4: Dashboard Upload UI** - Dashboard file picker, upload feedback, sample link, cache invalidation
+- [x] **Phase 4: Dashboard Upload UI** - Dashboard file picker, upload feedback, sample link, cache invalidation (completed 2026-06-18)
 - [ ] **Phase 5: Cross-Project Comparison UX** - External project badges and multi-project iteration selection
 
 ## Phase Details
@@ -122,9 +122,9 @@ Plans:
 
 Plans:
 
-- [ ] 04-01: `importService.ts` + `useCsvImport` — Axios FormData mutation with API key auth
-- [ ] 04-02: `CsvUpload` component — Ant Design Upload, progress, result summary, error list
-- [ ] 04-03: Wire into `Dashboard.tsx` — sample download link, double-submit guard, cache invalidation
+- [x] 04-01: `importService.ts` + `useCsvImport` — Axios FormData mutation with API key auth
+- [x] 04-02: `CsvUpload` component — Ant Design Upload, progress, result summary, error list
+- [x] 04-03: Wire into `Dashboard.tsx` — sample download link, double-submit guard, cache invalidation
 
 ### Phase 5: Cross-Project Comparison UX
 
@@ -156,5 +156,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Project Source Metadata | 3/3 | Complete    | 2026-06-17 |
 | 2. CSV Parser & Import Service | 3/3 | Complete    | 2026-06-17 |
 | 3. Import API & Sample File | 3/3 | Complete   | 2026-06-17 |
-| 4. Dashboard Upload UI | 0/3 | Planned    |  |
+| 4. Dashboard Upload UI | 3/3 | Complete    | 2026-06-18 |
 | 5. Cross-Project Comparison UX | 0/3 | Not started | - |

@@ -30,11 +30,11 @@
 
 ### Dashboard Upload UI
 
-- [ ] **UI-01**: Dashboard displays an Upload CSV button with file picker accepting `.csv` files
-- [ ] **UI-02**: Upload shows progress/status while importing and displays success/failure summary when complete
-- [ ] **UI-03**: Upload UI provides a link to download the sample CSV template
-- [ ] **UI-04**: Upload errors from the API are displayed with row numbers so users can fix their CSV locally
-- [ ] **UI-05**: Successful upload invalidates React Query caches so Dashboard and project lists reflect new data immediately
+- [x] **UI-01**: Dashboard displays an Upload CSV button with file picker accepting `.csv` files
+- [x] **UI-02**: Upload shows progress/status while importing and displays success/failure summary when complete
+- [x] **UI-03**: Upload UI provides a link to download the sample CSV template
+- [x] **UI-04**: Upload errors from the API are displayed with row numbers so users can fix their CSV locally
+- [x] **UI-05**: Successful upload invalidates React Query caches so Dashboard and project lists reflect new data immediately
 
 ### Cross-Project Comparison
 
@@ -93,11 +93,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | IMP-01 | Phase 3: Import API & Sample File | Complete |
 | DOC-01 | Phase 3: Import API & Sample File | Complete |
 | DOC-02 | Phase 3: Import API & Sample File | Complete |
-| UI-01 | Phase 4: Dashboard Upload UI | Pending |
-| UI-02 | Phase 4: Dashboard Upload UI | Pending |
-| UI-03 | Phase 4: Dashboard Upload UI | Pending |
-| UI-04 | Phase 4: Dashboard Upload UI | Pending |
-| UI-05 | Phase 4: Dashboard Upload UI | Pending |
+| UI-01 | Phase 4: Dashboard Upload UI | Complete |
+| UI-02 | Phase 4: Dashboard Upload UI | Complete |
+| UI-03 | Phase 4: Dashboard Upload UI | Complete |
+| UI-04 | Phase 4: Dashboard Upload UI | Complete |
+| UI-05 | Phase 4: Dashboard Upload UI | Complete |
 | CMP-01 | Phase 5: Cross-Project Comparison UX | Pending |
 | CMP-02 | Phase 5: Cross-Project Comparison UX | Pending |
 | CMP-03 | Phase 5: Cross-Project Comparison UX | Pending |
