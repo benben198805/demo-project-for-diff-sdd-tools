@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Col, DatePicker, Input, Row, Select, Table, Typography } from 'antd';
 import type { TablePaginationConfig } from 'antd/es/table';
 import type { InteractionSummaryResponse } from '../../types/api';
@@ -33,6 +33,10 @@ const InteractionsList: React.FC = () => {
     };
 
     const { data, isLoading } = useInteractions(filters);
+
+    useEffect(() => {
+        setPage(0);
+    }, [selectedProjectId]);
 
     const columns = [
         {

@@ -42,17 +42,17 @@ class InteractionQueryServiceTest {
     private InteractionQueryService service;
 
     private static InteractionFilterParams defaultParams(String model, UUID iterationId,
-                                                          UUID experimentId,
+                                                          UUID experimentId, UUID projectId,
                                                           OffsetDateTime from, OffsetDateTime to,
                                                           Long minLatency, Long maxLatency) {
-        return new InteractionFilterParams(model, experimentId, iterationId, null, from, to, minLatency, maxLatency, 0, 20, null);
+        return new InteractionFilterParams(model, experimentId, iterationId, projectId, from, to, minLatency, maxLatency, 0, 20, null);
     }
 
     @Test
     void findAll_modelFilter_buildSpec() {
         when(interactionRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
 
-        var params = defaultParams("gpt-4o", null, null, null, null, null, null);
+        var params = defaultParams("gpt-4o", null, null, null, null, null, null, null);
         var result = service.findAll(params);
 
         assertThat(result.getContent()).isEmpty();
@@ -65,7 +65,7 @@ class InteractionQueryServiceTest {
 
         var from = OffsetDateTime.now().minusDays(7);
         var to = OffsetDateTime.now();
-        var params = defaultParams(null, null, null, from, to, null, null);
+        var params = defaultParams(null, null, null, null, from, to, null, null);
         var result = service.findAll(params);
 
         assertThat(result.getContent()).isEmpty();
@@ -75,7 +75,7 @@ class InteractionQueryServiceTest {
     void findAll_latencyRangeFilter_passedToSpec() {
         when(interactionRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
 
-        var params = defaultParams(null, null, null, null, null, 100L, 500L);
+        var params = defaultParams(null, null, null, null, null, null, 100L, 500L);
         service.findAll(params);
 
         verify(interactionRepository).findAll(any(Specification.class), any(Pageable.class));
@@ -85,10 +85,21 @@ class InteractionQueryServiceTest {
     void findAll_emptyResult_returnsEmptyPage() {
         when(interactionRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
 
-        var params = defaultParams(null, null, null, null, null, null, null);
+        var params = defaultParams(null, null, null, null, null, null, null, null);
         var result = service.findAll(params);
 
         assertThat(result.getContent()).isEmpty();
         assertThat(result.getTotalElements()).isEqualTo(0);
+    }
+
+    @Test
+    void findAll_projectFilter_passedToSpec() {
+        when(interactionRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
+
+        var projectId = UUID.randomUUID();
+        var params = defaultParams(null, null, null, projectId, null, null, null, null);
+        service.findAll(params);
+
+        verify(interactionRepository).findAll(any(Specification.class), any(Pageable.class));
     }
 }

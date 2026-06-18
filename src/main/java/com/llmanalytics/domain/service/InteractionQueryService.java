@@ -142,6 +142,18 @@ public class InteractionQueryService {
                    .where(cb.equal(iterRoot.get("experimentId"), params.experimentId()));
                 predicates.add(root.get("iterationId").in(sub));
             }
+            if (params.projectId() != null) {
+                var expSub = query.subquery(UUID.class);
+                var expRoot = expSub.from(Experiment.class);
+                expSub.select(expRoot.get("id"))
+                      .where(cb.equal(expRoot.get("projectId"), params.projectId()));
+
+                var iterSub = query.subquery(UUID.class);
+                var iterRoot = iterSub.from(Iteration.class);
+                iterSub.select(iterRoot.get("id"))
+                       .where(iterRoot.get("experimentId").in(expSub));
+                predicates.add(root.get("iterationId").in(iterSub));
+            }
             return cb.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
         };
     }
