@@ -46,6 +46,7 @@ The **LLM Performance Analytics Platform** captures and visualizes LLM interacti
 - [Architecture — Backend](./architecture-backend.md) — Technical architecture
 - [API Contracts](./api-contracts-backend.md) — REST endpoints and schemas
 - [Data Models](./data-models-backend.md) — Database schema and entities
+- [CSV Import Format](./csv-import-format.md) — Bulk import column spec and create-or-merge rules
 
 #### Frontend
 

@@ -1,0 +1,7 @@
+project_name,project_description,experiment_name,experiment_description,iteration_name,iteration_description,model,tokens_in,tokens_out,started_at,ended_at,prompt,tool_name,tool_input,tool_output
+my-external-project,External LLM benchmark data,csv-demo-experiment,CSV import demo experiment,baseline-run,First iteration baseline,gpt-4o,850,420,2026-06-01T10:00:00Z,2026-06-01T10:00:03Z,"Summarize quarterly results",,,
+my-external-project,,csv-demo-experiment,,baseline-run,,gpt-4o,1200,680,2026-06-01T11:00:00Z,2026-06-01T11:00:05Z,"Analyze sales trends",search,"{""query"":""Q1 sales""}","{""results"":3}"
+my-external-project,,csv-demo-experiment,,baseline-run,,claude-3-5-sonnet,920,510,2026-06-01T12:00:00Z,2026-06-01T12:00:04Z,"Analyze sales trends (detailed)",,,
+my-external-project,,csv-demo-experiment,,optimized-run,Second iteration optimized,gpt-4o,600,310,2026-06-02T10:00:00Z,2026-06-02T10:00:02Z,"Summarize quarterly results (concise)",,,
+Document Summarizer,,csv-demo-experiment,,optimized-run,,gpt-4o,600,310,2026-06-02T10:00:00Z,2026-06-02T10:00:02Z,"Summarize quarterly results (concise)",,,
+Document Summarizer,,csv-demo-experiment,,optimized-run,,claude-3-5-sonnet,580,290,2026-06-02T11:00:00Z,2026-06-02T11:00:02Z,"Summarize quarterly results (concise)",,,

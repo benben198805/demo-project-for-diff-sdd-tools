@@ -46,6 +46,13 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
             return;
         }
 
+        // CSV import template download is public (Story 1.1)
+        if ("GET".equals(request.getMethod())
+                && "/api/projects/import/csv-template".equals(requestUri)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String providedKey = request.getHeader(API_KEY_HEADER);
         if (providedKey != null && isValidKey(providedKey)) {
             var auth = new UsernamePasswordAuthenticationToken(

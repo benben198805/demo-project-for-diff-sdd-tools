@@ -1,6 +1,6 @@
 # Story 1.1: CSV Format Specification & Sample Template
 
-Status: ready-for-dev
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -32,24 +32,24 @@ so that I can prepare my external LLM performance data correctly before uploadin
 
 ## Tasks / Subtasks
 
-- [ ] Create `docs/csv-import-format.md` (AC: 1, 2)
-  - [ ] Document required/optional columns with types and examples
-  - [ ] Include mapping table to `CreateInteractionRequest` fields
-  - [ ] Document create-or-merge rules for `project_name` (new vs existing)
-  - [ ] Document multi-project CSV support (rows can target different projects)
-  - [ ] Document tool columns: `tool_name`, `tool_input` (JSON), `tool_output` (JSON)
-- [ ] Create sample CSV resource (AC: 3)
-  - [ ] Add `src/main/resources/samples/project-performance-import-template.csv`
-  - [ ] Include rows for new project + existing project name; 2 iterations; 2+ models
-- [ ] Add `ProjectImportController` (AC: 4, 5)
-  - [ ] `GET /api/projects/import/csv-template` — load from classpath template resource
-  - [ ] Return `ResponseEntity<Resource>` with proper headers (raw file download, not SuccessEnvelope)
-- [ ] Update auth filter (AC: 5)
-  - [ ] In `ApiKeyAuthFilter`, skip auth for `GET /api/projects/import/csv-template` only
-- [ ] Add controller test (AC: 6)
-  - [ ] `ProjectImportControllerTest` with `@WebMvcTest`, no API key header, assert 200 + CSV content includes `project_name`
-- [ ] Update brownfield docs index (optional but recommended)
-  - [ ] Add link to `docs/csv-import-format.md` in `docs/index.md` under Generated Documentation
+- [x] Create `docs/csv-import-format.md` (AC: 1, 2)
+  - [x] Document required/optional columns with types and examples
+  - [x] Include mapping table to `CreateInteractionRequest` fields
+  - [x] Document create-or-merge rules for `project_name` (new vs existing)
+  - [x] Document multi-project CSV support (rows can target different projects)
+  - [x] Document tool columns: `tool_name`, `tool_input` (JSON), `tool_output` (JSON)
+- [x] Create sample CSV resource (AC: 3)
+  - [x] Add `src/main/resources/samples/project-performance-import-template.csv`
+  - [x] Include rows for new project + existing project name; 2 iterations; 2+ models
+- [x] Add `ProjectImportController` (AC: 4, 5)
+  - [x] `GET /api/projects/import/csv-template` — load from classpath template resource
+  - [x] Return `ResponseEntity<Resource>` with proper headers (raw file download, not SuccessEnvelope)
+- [x] Update auth filter (AC: 5)
+  - [x] In `ApiKeyAuthFilter`, skip auth for `GET /api/projects/import/csv-template` only
+- [x] Add controller test (AC: 6)
+  - [x] `ProjectImportControllerTest` with `@WebMvcTest`, no API key header, assert 200 + CSV content includes `project_name`
+- [x] Update brownfield docs index (optional but recommended)
+  - [x] Add link to `docs/csv-import-format.md` in `docs/index.md` under Generated Documentation
 
 ## Dev Notes
 
