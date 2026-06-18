@@ -76,8 +76,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- Phase 1: Composite uniqueness strategy needs explicit decision during discuss-phase
-- Phase 5: Comparison page single-project cascade is a known UX blocker
+None — v1.0 milestone shipped 2026-06-18.
 
 ## Deferred Items
 
