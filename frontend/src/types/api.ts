@@ -166,3 +166,15 @@ export interface SampleDataResponse {
   interactionCount: number
   message?: string
 }
+
+export interface ImportRowErrorResponse {
+  rowNumber: number
+  field: string | null
+  message: string
+}
+
+export interface ImportResultResponse {
+  importedCount: number
+  failedCount: number
+  errors: ImportRowErrorResponse[]
+}
