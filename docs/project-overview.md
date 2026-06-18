@@ -1,0 +1,119 @@
+# spec-kit-spring-react-demo — Project Overview
+
+**Date:** 2026-06-18  
+**Type:** Multi-part embedded SPA (Spring Boot + React)  
+**Architecture:** Layered backend with embedded single-page frontend
+
+## Executive Summary
+
+The **LLM Performance Analytics Platform** is a web application for capturing, storing, and visualizing LLM interaction performance data — prompts, token usage, latency, tool calls, and cost estimates. It was built as a spec-kit demonstration project: AI agents drove requirements, planning, and implementation from a one-sentence product idea through to a production-ready stack.
+
+The system ingests interaction records via a REST API, organizes them in a **Project → Experiment → Iteration → Interaction** hierarchy, and presents dashboards, comparison views, and searchable interaction lists in a React UI.
+
+## Project Classification
+
+- **Repository Type:** Multi-part monorepo (backend + frontend, packaged as single JAR)
+- **Project Types:** `backend` (Spring Boot API) + `web` (React SPA)
+- **Primary Languages:** Java 21, TypeScript
+- **Architecture Pattern:** Layered domain-driven backend; component-based React frontend with React Query state
+
+## Multi-Part Structure
+
+### Backend (`/`)
+
+- **Type:** Spring Boot REST API
+- **Location:** `src/main/java/com/llmanalytics/`
+- **Purpose:** Data persistence, business logic, REST API, static SPA serving
+- **Tech Stack:** Spring Boot 3.3.5, Java 21, PostgreSQL, Flyway, Spring Security (API key)
+
+### Frontend (`frontend/`)
+
+- **Type:** React SPA
+- **Location:** `frontend/src/`
+- **Purpose:** Dashboard, comparison, and interaction browsing UI
+- **Tech Stack:** React 18, TypeScript, Vite 5, Ant Design 5, Recharts, TanStack Query, Axios
+
+### How Parts Integrate
+
+Maven builds the React app during `mvn package` and copies `frontend/dist/` into Spring Boot static resources. At runtime, the JAR serves the SPA at `/` and API routes at `/api/**`. `SpaFallbackController` forwards non-API routes to `index.html` for client-side routing. In development, Vite dev server proxies `/api` to `localhost:8080`.
+
+## Technology Stack Summary
+
+| Category | Backend | Frontend |
+|----------|---------|----------|
+| Runtime | Java 21, Spring Boot 3.3.5 | Node 20, React 18.3 |
+| Build | Maven 3.x | Vite 5.4, TypeScript 5.6 |
+| Database | PostgreSQL 16, Flyway 10.17 | — |
+| ORM | Spring Data JPA, Hibernate | — |
+| API | REST, JSON envelopes | Axios → `/api` |
+| UI | — | Ant Design 5, Recharts 2 |
+| State | — | React Context + TanStack Query |
+| Auth | API key (`X-API-Key` header) | `VITE_API_KEY` env var |
+| Testing | JUnit 5, Testcontainers, MockMvc | Vitest, Testing Library |
+| Deployment | Docker multi-stage, docker-compose | Bundled in JAR |
+
+## Key Features
+
+- **Interaction ingestion** — POST `/api/interactions` with model, tokens, timing, tool calls, compressed prompt storage
+- **Hierarchical organization** — Projects, experiments, iterations (auto-created on ingest)
+- **Dashboard analytics** — Summary metrics, timeline, tokens-by-model, latency distribution, tool usage
+- **Iteration comparison** — Side-by-side metrics across iterations
+- **Interaction browser** — Filterable, paginated list with detail drawer
+- **Sample data loader** — Admin endpoint to seed demo data
+- **Cost estimation** — Model pricing table drives estimated cost per interaction
+
+## Architecture Highlights
+
+- **Success envelope pattern** — All API responses wrap data in `{ "data": T, "timestamp": "..." }`
+- **Gzip prompt compression** — Large prompts stored as compressed BYTEA
+- **JSONB metadata** — Response metadata and tool call I/O stored as PostgreSQL JSONB
+- **Stateless API key auth** — `/api/**` requires `X-API-Key`; static assets and SPA are public
+- **Spec-kit artifacts** — Original requirements live in `specs/001-llm-perf-analytics/`
+
+## Development Overview
+
+### Prerequisites
+
+- JDK 21
+- Node.js 20+ (for frontend-only dev)
+- Maven 3.8+
+- Docker & Docker Compose (for full stack)
+- PostgreSQL 16 (or use docker-compose)
+
+### Getting Started
+
+```bash
+# Full stack via Docker
+docker compose up --build
+
+# Or local: start Postgres, then
+mvn spring-boot:run
+
+# Frontend-only dev (with backend on :8080)
+cd frontend && npm install && npm run dev
+```
+
+### Key Commands
+
+| Task | Command |
+|------|---------|
+| Build all | `mvn package` |
+| Run backend tests | `mvn test` |
+| Run integration tests | `mvn verify` |
+| Frontend tests | `cd frontend && npm test` |
+| Docker deploy | `docker compose up --build` |
+| Load sample data | `POST /api/admin/sample-data` with API key |
+
+## Related Documentation
+
+- [Documentation Index](./index.md)
+- [Architecture — Backend](./architecture-backend.md)
+- [Architecture — Frontend](./architecture-frontend.md)
+- [API Contracts](./api-contracts-backend.md)
+- [Data Models](./data-models-backend.md)
+- [Integration Architecture](./integration-architecture.md)
+- [spec-kit feature spec](../specs/001-llm-perf-analytics/spec.md)
+
+---
+
+_Documentation generated by BMAD Method `document-project` workflow_

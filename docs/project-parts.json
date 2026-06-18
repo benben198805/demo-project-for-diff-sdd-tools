@@ -1,0 +1,53 @@
+{
+  "repository_type": "multi-part",
+  "description": "Embedded SPA monorepo — Spring Boot backend with React frontend packaged as single JAR",
+  "parts": [
+    {
+      "part_id": "backend",
+      "part_name": "Spring Boot API",
+      "project_type_id": "backend",
+      "root_path": "/",
+      "primary_language": "Java",
+      "entry_point": "src/main/java/com/llmanalytics/LlmAnalyticsApplication.java",
+      "tech_stack": ["Spring Boot 3.3.5", "Java 21", "PostgreSQL 16", "Flyway", "Spring Security"],
+      "requires_api_scan": true,
+      "requires_data_models": true
+    },
+    {
+      "part_id": "frontend",
+      "part_name": "React SPA",
+      "project_type_id": "web",
+      "root_path": "frontend/",
+      "primary_language": "TypeScript",
+      "entry_point": "frontend/src/main.tsx",
+      "tech_stack": ["React 18", "TypeScript 5.6", "Vite 5", "Ant Design 5", "TanStack Query", "Recharts"],
+      "requires_ui_components": true,
+      "requires_state_management": true
+    }
+  ],
+  "integration_points": [
+    {
+      "from": "frontend",
+      "to": "backend",
+      "type": "REST API",
+      "protocol": "HTTP/JSON",
+      "base_path": "/api",
+      "auth": "X-API-Key header",
+      "dev_proxy": "Vite proxies /api to localhost:8080"
+    },
+    {
+      "from": "maven-build",
+      "to": "frontend",
+      "type": "Build integration",
+      "mechanism": "frontend-maven-plugin builds dist/, copied to Spring Boot static/"
+    },
+    {
+      "from": "backend",
+      "to": "postgresql",
+      "type": "JDBC",
+      "mechanism": "HikariCP + Flyway migrations"
+    }
+  ],
+  "generated_at": "2026-06-18T00:00:00Z",
+  "generator": "bmad-document-project"
+}
