@@ -50,7 +50,7 @@ describe('importService', () => {
             click,
             download: '',
             href: '',
-        } as HTMLAnchorElement);
+        } as unknown as HTMLAnchorElement);
         const createObjectURL = vi.fn().mockReturnValue('blob:mock');
         const revokeObjectURL = vi.fn();
         vi.stubGlobal('URL', {

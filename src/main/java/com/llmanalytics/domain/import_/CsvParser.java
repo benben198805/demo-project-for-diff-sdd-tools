@@ -8,6 +8,7 @@ import com.llmanalytics.domain.model.ProjectSourceType;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -34,6 +35,7 @@ public class CsvParser {
     private final ObjectMapper objectMapper;
     private final long maxFileSizeBytes;
 
+    @Autowired
     public CsvParser(@Value("${app.import.max-file-size-bytes:10485760}") long maxFileSizeBytes) {
         this.objectMapper = new ObjectMapper();
         this.maxFileSizeBytes = maxFileSizeBytes;
