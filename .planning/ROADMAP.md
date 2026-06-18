@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: CSV Parser & Import Service** - Streaming CSV parse, validation, and orchestrated ingest with partial success (completed 2026-06-17)
 - [x] **Phase 3: Import API & Sample File** - Multipart upload endpoint, sample CSV download, integration tests (completed 2026-06-17)
 - [x] **Phase 4: Dashboard Upload UI** - Dashboard file picker, upload feedback, sample link, cache invalidation (completed 2026-06-18)
-- [ ] **Phase 5: Cross-Project Comparison UX** - External project badges and multi-project iteration selection
+- [x] **Phase 5: Cross-Project Comparison UX** - External project badges and multi-project iteration selection (completed 2026-06-18)
 
 ## Phase Details
 
@@ -142,9 +142,9 @@ Plans:
 
 Plans:
 
-- [ ] 05-01: External project badges — label `EXTERNAL` projects in Comparison project dropdown
-- [ ] 05-02: Multi-project iteration selection — extend UX beyond single-project cascade
-- [ ] 05-03: Cross-project verification — confirm `/api/comparison?iterationIds=...` with mixed project IDs
+- [x] 05-01: External project badges — label `EXTERNAL` projects in Comparison project dropdown
+- [x] 05-02: Multi-project iteration selection — extend UX beyond single-project cascade
+- [x] 05-03: Cross-project verification — confirm `/api/comparison?iterationIds=...` with mixed project IDs
 
 ## Progress
 
@@ -157,4 +157,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. CSV Parser & Import Service | 3/3 | Complete    | 2026-06-17 |
 | 3. Import API & Sample File | 3/3 | Complete   | 2026-06-17 |
 | 4. Dashboard Upload UI | 3/3 | Complete    | 2026-06-18 |
-| 5. Cross-Project Comparison UX | 0/3 | Planned    |  |
+| 5. Cross-Project Comparison UX | 3/3 | Complete    | 2026-06-18 |

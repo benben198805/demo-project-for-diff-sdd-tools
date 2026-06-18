@@ -38,9 +38,9 @@
 
 ### Cross-Project Comparison
 
-- [ ] **CMP-01**: User can select iterations from their own project and from imported external/benchmark projects on the Comparison page
-- [ ] **CMP-02**: Comparison page project dropdown visually distinguishes external/benchmark projects (badge or label) from own projects
-- [ ] **CMP-03**: Cross-project iteration comparison renders existing bar chart, radar chart, and metrics table correctly
+- [x] **CMP-01**: User can select iterations from their own project and from imported external/benchmark projects on the Comparison page
+- [x] **CMP-02**: Comparison page project dropdown visually distinguishes external/benchmark projects (badge or label) from own projects
+- [x] **CMP-03**: Cross-project iteration comparison renders existing bar chart, radar chart, and metrics table correctly
 
 ## v2 Requirements
 
@@ -98,9 +98,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-03 | Phase 4: Dashboard Upload UI | Complete |
 | UI-04 | Phase 4: Dashboard Upload UI | Complete |
 | UI-05 | Phase 4: Dashboard Upload UI | Complete |
-| CMP-01 | Phase 5: Cross-Project Comparison UX | Pending |
-| CMP-02 | Phase 5: Cross-Project Comparison UX | Pending |
-| CMP-03 | Phase 5: Cross-Project Comparison UX | Pending |
+| CMP-01 | Phase 5: Cross-Project Comparison UX | Complete |
+| CMP-02 | Phase 5: Cross-Project Comparison UX | Complete |
+| CMP-03 | Phase 5: Cross-Project Comparison UX | Complete |
 
 **Coverage:**
 
