@@ -56,6 +56,7 @@ describe('Import', () => {
     renderImport()
     expect(screen.getByRole('heading', { name: /import/i })).toBeTruthy()
     expect(screen.getAllByText(/project_name/i).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Comparison/i)).toBeTruthy()
     expect(screen.getByRole('button', { name: /download csv template/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /^import$/i })).toBeTruthy()
   })

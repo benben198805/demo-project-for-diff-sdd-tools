@@ -3,35 +3,41 @@ import { describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import InteractionsList from './InteractionsList';
 
+vi.mock('../../context/ProjectContext', () => ({
+    useProjectContext: () => ({ selectedProjectId: 'proj-1', setSelectedProjectId: vi.fn() }),
+}));
+
+const mockListInteractions = vi.fn().mockResolvedValue({
+    content: [
+        {
+            id: 'id-1',
+            iterationId: 'iter-1',
+            iterationName: 'Baseline',
+            experimentId: 'exp-1',
+            experimentName: 'Exp A',
+            projectId: 'proj-1',
+            projectName: 'Test Project',
+            model: 'gpt-4o',
+            tokensIn: 500,
+            tokensOut: 250,
+            totalTokens: 750,
+            latencyMs: 300,
+            tokensPerSecond: null,
+            estimatedCost: '0.01',
+            toolCallCount: 2,
+            startedAt: '2026-03-01T12:00:00Z',
+            endedAt: '2026-03-01T12:00:00.3Z',
+            createdAt: '2026-03-01T12:00:01Z',
+        },
+    ],
+    totalElements: 1,
+    totalPages: 1,
+    size: 20,
+    number: 0,
+});
+
 vi.mock('../../services/interactionsService', () => ({
-    listInteractions: vi.fn().mockResolvedValue({
-        content: [
-            {
-                id: 'id-1',
-                iterationId: 'iter-1',
-                iterationName: 'Baseline',
-                experimentId: 'exp-1',
-                experimentName: 'Exp A',
-                projectId: 'proj-1',
-                projectName: 'Test Project',
-                model: 'gpt-4o',
-                tokensIn: 500,
-                tokensOut: 250,
-                totalTokens: 750,
-                latencyMs: 300,
-                tokensPerSecond: null,
-                estimatedCost: '0.01',
-                toolCallCount: 2,
-                startedAt: '2026-03-01T12:00:00Z',
-                endedAt: '2026-03-01T12:00:00.3Z',
-                createdAt: '2026-03-01T12:00:01Z',
-            },
-        ],
-        totalElements: 1,
-        totalPages: 1,
-        size: 20,
-        number: 0,
-    }),
+    listInteractions: (...args: unknown[]) => mockListInteractions(...args),
     getInteraction: vi.fn(),
 }));
 
@@ -59,5 +65,13 @@ describe('InteractionsList', () => {
         renderList();
         expect(await screen.findByText('gpt-4o')).toBeTruthy();
         expect(screen.getByText('Baseline')).toBeTruthy();
+    });
+
+    it('passes selected project filter to listInteractions', async () => {
+        renderList();
+        await screen.findByText('gpt-4o');
+        expect(mockListInteractions).toHaveBeenCalledWith(
+            expect.objectContaining({ projectId: 'proj-1' })
+        );
     });
 });

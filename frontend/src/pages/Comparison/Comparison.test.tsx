@@ -3,17 +3,29 @@ import { describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Comparison from './Comparison';
 
-vi.mock('../../services/apiClient', () => ({
-    default: {
-        get: vi.fn().mockResolvedValue({ data: { data: [] } }),
-    },
-}));
-
 vi.mock('../../services/comparisonService', () => ({
+    fetchAllIterationOptions: vi.fn().mockResolvedValue([
+        {
+            value: 'iter-a',
+            label: 'Project A / Exp 1 / Run A',
+            projectId: 'proj-a',
+            projectName: 'Project A',
+            experimentName: 'Exp 1',
+            iterationName: 'Run A',
+        },
+        {
+            value: 'iter-b',
+            label: 'Project B / Exp 2 / Run B',
+            projectId: 'proj-b',
+            projectName: 'Project B',
+            experimentName: 'Exp 2',
+            iterationName: 'Run B',
+        },
+    ]),
     fetchComparison: vi.fn().mockResolvedValue([
         {
-            iterationId: 'aaaa-bbbb-cccc-dddd-eeee',
-            iterationName: 'Iteration A',
+            iterationId: 'iter-a',
+            iterationName: 'Run A',
             avgLatencyMs: 200,
             avgTokensIn: 100,
             avgTokensOut: 50,
@@ -23,8 +35,8 @@ vi.mock('../../services/comparisonService', () => ({
             interactionCount: 5,
         },
         {
-            iterationId: 'ffff-0000-1111-2222-3333',
-            iterationName: 'Iteration B',
+            iterationId: 'iter-b',
+            iterationName: 'Run B',
             avgLatencyMs: 400,
             avgTokensIn: 200,
             avgTokensOut: 100,
@@ -46,15 +58,15 @@ function renderComparison() {
 }
 
 describe('Comparison', () => {
-    it('renders heading', () => {
+    it('renders heading and cross-project help text', () => {
         renderComparison();
         expect(screen.getByRole('heading', { name: /iteration comparison/i })).toBeTruthy();
+        expect(screen.getByText(/cross-project/i)).toBeTruthy();
     });
 
-    it('renders project/experiment/iteration selects', () => {
+    it('renders iteration selection controls', async () => {
         renderComparison();
-        expect(screen.getAllByLabelText(/select project/i).length).toBeGreaterThan(0);
-        expect(screen.getAllByLabelText(/select experiment/i).length).toBeGreaterThan(0);
-        expect(screen.getAllByLabelText(/select iterations/i).length).toBeGreaterThan(0);
+        expect(await screen.findByText(/select iterations to compare/i)).toBeTruthy();
+        expect(screen.getByText(/filter by project/i)).toBeTruthy();
     });
 });

@@ -97,6 +97,9 @@ const Import: React.FC = () => {
         Upload a CSV file to import LLM performance data. Each row&apos;s{' '}
         <Text code>project_name</Text> controls create vs merge — new names create a project;
         existing names merge into that project. No project selection is required here.
+        After import, use the{' '}
+        <Text strong>Comparison</Text> view to compare your imported project against sample
+        platform data (e.g. load sample data first, then import rows targeting different project names).
       </Paragraph>
 
       <Card style={{ marginBottom: 24 }}>

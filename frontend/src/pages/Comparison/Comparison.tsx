@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert, Card, Col, Row, Select, Spin, Table, Typography } from 'antd';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -6,39 +6,61 @@ import {
 } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { useComparison } from '../../hooks/useComparison';
-import type { ExperimentResponse, IterationResponse, ProjectResponse, SuccessEnvelope } from '../../types/api';
-import apiClient from '../../services/apiClient';
+import { fetchAllIterationOptions, type IterationOption } from '../../services/comparisonService';
+import type { IterationMetrics } from '../../types/api';
 
-const { Title } = Typography;
+const { Title, Paragraph } = Typography;
+
+type EnrichedMetrics = IterationMetrics & {
+    projectName: string;
+    experimentName: string;
+    displayName: string;
+};
 
 const Comparison: React.FC = () => {
-    const [selectedProject, setSelectedProject] = useState<string | undefined>();
-    const [selectedExperiment, setSelectedExperiment] = useState<string | undefined>();
     const [selectedIterationIds, setSelectedIterationIds] = useState<string[]>([]);
+    const [projectFilter, setProjectFilter] = useState<string | undefined>();
 
-    const projects = useQuery<ProjectResponse[]>({
-        queryKey: ['projects'],
-        queryFn: (): Promise<ProjectResponse[]> =>
-            apiClient.get<SuccessEnvelope<ProjectResponse[]>>('/projects').then(r => r.data.data),
-    });
-
-    const experiments = useQuery<ExperimentResponse[]>({
-        queryKey: ['experiments', selectedProject],
-        queryFn: (): Promise<ExperimentResponse[]> =>
-            apiClient.get<SuccessEnvelope<ExperimentResponse[]>>(`/projects/${selectedProject}/experiments`).then(r => r.data.data),
-        enabled: !!selectedProject,
-    });
-
-    const iterations = useQuery<IterationResponse[]>({
-        queryKey: ['iterations', selectedExperiment],
-        queryFn: (): Promise<IterationResponse[]> =>
-            apiClient.get<SuccessEnvelope<IterationResponse[]>>(`/experiments/${selectedExperiment}/iterations`).then(r => r.data.data),
-        enabled: !!selectedExperiment,
+    const iterationOptions = useQuery({
+        queryKey: ['comparison', 'iteration-options'],
+        queryFn: fetchAllIterationOptions,
     });
 
     const { data: metrics, isLoading } = useComparison(selectedIterationIds);
 
+    const optionById = useMemo(() => {
+        const map = new Map<string, IterationOption>();
+        iterationOptions.data?.forEach((option) => map.set(option.value, option));
+        return map;
+    }, [iterationOptions.data]);
+
+    const projectFilterOptions = useMemo(() => {
+        const seen = new Map<string, string>();
+        iterationOptions.data?.forEach((option) => {
+            seen.set(option.projectId, option.projectName);
+        });
+        return Array.from(seen.entries()).map(([value, label]) => ({ value, label }));
+    }, [iterationOptions.data]);
+
+    const filteredIterationOptions = useMemo(() => {
+        if (!iterationOptions.data) return [];
+        if (!projectFilter) return iterationOptions.data;
+        return iterationOptions.data.filter((option) => option.projectId === projectFilter);
+    }, [iterationOptions.data, projectFilter]);
+
+    const enrichedMetrics: EnrichedMetrics[] | undefined = metrics?.map((m) => {
+        const option = optionById.get(m.iterationId);
+        return {
+            ...m,
+            projectName: option?.projectName ?? '—',
+            experimentName: option?.experimentName ?? '—',
+            displayName: option?.label ?? m.iterationName,
+        };
+    });
+
     const columns = [
+        { title: 'Project', dataIndex: 'projectName', key: 'projectName' },
+        { title: 'Experiment', dataIndex: 'experimentName', key: 'experimentName' },
         { title: 'Iteration', dataIndex: 'iterationName', key: 'iterationName' },
         { title: 'Avg Latency (ms)', dataIndex: 'avgLatencyMs', key: 'avgLatencyMs', render: (v: number | null) => v?.toFixed(0) ?? '-' },
         { title: 'Avg Tokens In', dataIndex: 'avgTokensIn', key: 'avgTokensIn', render: (v: number | null) => v?.toFixed(0) ?? '-' },
@@ -48,58 +70,58 @@ const Comparison: React.FC = () => {
         { title: 'Interactions', dataIndex: 'interactionCount', key: 'interactionCount' },
     ];
 
-    const barData = metrics?.map((m) => ({
-        name: m.iterationName,
+    const barData = enrichedMetrics?.map((m) => ({
+        name: m.displayName,
         avgLatencyMs: m.avgLatencyMs ?? 0,
         avgTokensIn: m.avgTokensIn ?? 0,
         avgTokensOut: m.avgTokensOut ?? 0,
     }));
 
-    const radarData = metrics && metrics.length >= 2 ? [
-        { metric: 'Latency', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgLatencyMs ?? 0])) },
-        { metric: 'Tokens In', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgTokensIn ?? 0])) },
-        { metric: 'Tokens Out', ...Object.fromEntries(metrics.map(m => [m.iterationName, m.avgTokensOut ?? 0])) },
-        { metric: 'Tool Rate', ...Object.fromEntries(metrics.map(m => [m.iterationName, (m.toolCallRate ?? 0) * 100])) },
+    const radarData = enrichedMetrics && enrichedMetrics.length >= 2 ? [
+        { metric: 'Latency', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, m.avgLatencyMs ?? 0])) },
+        { metric: 'Tokens In', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, m.avgTokensIn ?? 0])) },
+        { metric: 'Tokens Out', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, m.avgTokensOut ?? 0])) },
+        { metric: 'Tool Rate', ...Object.fromEntries(enrichedMetrics.map(m => [m.displayName, (m.toolCallRate ?? 0) * 100])) },
     ] : [];
 
-    const RADAR_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96'];
+    const RADAR_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2'];
 
     return (
         <div>
             <Title level={3}>Iteration Comparison</Title>
+            <Paragraph type="secondary">
+                Select iterations from any project to compare side by side — for example, imported data
+                from one project against sample platform data from another.
+            </Paragraph>
 
             <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
                 <Col xs={24} sm={8}>
                     <Select
                         style={{ width: '100%' }}
-                        placeholder="Select Project"
-                        loading={projects.isLoading}
-                        onChange={(v) => { setSelectedProject(v); setSelectedExperiment(undefined); setSelectedIterationIds([]); }}
-                        options={projects.data?.map((p) => ({ label: p.name, value: p.id })) ?? []}
-                        aria-label="Select Project"
+                        placeholder="Filter by project (optional)"
+                        allowClear
+                        loading={iterationOptions.isLoading}
+                        value={projectFilter}
+                        onChange={setProjectFilter}
+                        options={projectFilterOptions}
+                        aria-label="Filter iterations by project"
                     />
                 </Col>
-                <Col xs={24} sm={8}>
-                    <Select
-                        style={{ width: '100%' }}
-                        placeholder="Select Experiment"
-                        loading={experiments.isLoading}
-                        disabled={!selectedProject}
-                        onChange={(v) => { setSelectedExperiment(v); setSelectedIterationIds([]); }}
-                        options={experiments.data?.map((e) => ({ label: e.name, value: e.id })) ?? []}
-                        aria-label="Select Experiment"
-                    />
-                </Col>
-                <Col xs={24} sm={8}>
+                <Col xs={24} sm={16}>
                     <Select
                         mode="multiple"
                         style={{ width: '100%' }}
-                        placeholder="Select Iterations (2+)"
-                        loading={iterations.isLoading}
-                        disabled={!selectedExperiment}
+                        placeholder="Select iterations to compare (2+, cross-project)"
+                        loading={iterationOptions.isLoading}
+                        value={selectedIterationIds}
                         onChange={setSelectedIterationIds}
-                        options={iterations.data?.map((i) => ({ label: i.name, value: i.id })) ?? []}
-                        aria-label="Select Iterations"
+                        options={filteredIterationOptions.map((option) => ({
+                            label: option.label,
+                            value: option.value,
+                        }))}
+                        showSearch
+                        optionFilterProp="label"
+                        aria-label="Select iterations for comparison"
                     />
                 </Col>
             </Row>
@@ -115,10 +137,10 @@ const Comparison: React.FC = () => {
 
             {isLoading && <Spin />}
 
-            {metrics && metrics.length >= 2 && (
+            {enrichedMetrics && enrichedMetrics.length >= 2 && (
                 <>
                     <Table
-                        dataSource={metrics}
+                        dataSource={enrichedMetrics}
                         columns={columns}
                         rowKey="iterationId"
                         pagination={false}
@@ -131,7 +153,7 @@ const Comparison: React.FC = () => {
                                 <ResponsiveContainer width="100%" height={300}>
                                     <BarChart data={barData}>
                                         <CartesianGrid strokeDasharray="3 3" />
-                                        <XAxis dataKey="name" />
+                                        <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={-20} textAnchor="end" height={80} />
                                         <YAxis />
                                         <Tooltip />
                                         <Legend />
@@ -149,11 +171,11 @@ const Comparison: React.FC = () => {
                                         <PolarGrid />
                                         <PolarAngleAxis dataKey="metric" />
                                         <PolarRadiusAxis />
-                                        {metrics.map((m, idx) => (
+                                        {enrichedMetrics.map((m, idx) => (
                                             <Radar
                                                 key={m.iterationId}
-                                                name={m.iterationName}
-                                                dataKey={m.iterationName}
+                                                name={m.displayName}
+                                                dataKey={m.displayName}
                                                 stroke={RADAR_COLORS[idx % RADAR_COLORS.length]}
                                                 fill={RADAR_COLORS[idx % RADAR_COLORS.length]}
                                                 fillOpacity={0.3}
