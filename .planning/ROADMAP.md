@@ -157,4 +157,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. CSV Parser & Import Service | 3/3 | Complete    | 2026-06-17 |
 | 3. Import API & Sample File | 3/3 | Complete   | 2026-06-17 |
 | 4. Dashboard Upload UI | 3/3 | Complete    | 2026-06-18 |
-| 5. Cross-Project Comparison UX | 0/3 | Not started | - |
+| 5. Cross-Project Comparison UX | 0/3 | Planned    |  |
