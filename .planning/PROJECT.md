@@ -2,94 +2,95 @@
 
 ## What This Is
 
-An extension of the existing LLM Performance Analytics Platform (Spring Boot + React) that lets users bulk-import interaction telemetry via CSV from the Dashboard, including both their own project data and external benchmark or third-party project exports. Imported data lands in the same project → experiment → iteration → interaction hierarchy as the REST API ingest path, so users can compare their project against external datasets on the existing Comparison page.
+An extension of the LLM Performance Analytics Platform (Spring Boot + React) that lets users bulk-import interaction telemetry via CSV from the Dashboard, including both their own project data and external benchmark exports. Imported data lands in the same project → experiment → iteration → interaction hierarchy as the REST API ingest path, and users compare own vs external iterations on the Comparison page via a multi-project basket UX.
 
 ## Core Value
 
-Users can upload CSV files (with a clear sample format) to import their project and external benchmark data in one place, then immediately compare performance metrics side-by-side without manual API calls or re-entering data.
+Users can upload CSV files (with a clear sample format) to import their project and external benchmark data in one place, then immediately compare performance metrics side-by-side without manual API calls.
+
+## Current State (v1.0 — shipped 2026-06-18)
+
+**Shipped capabilities:**
+
+- Project `source_type` (OWN/EXTERNAL) with composite uniqueness on `(normalised_name, source_type)`
+- Streaming CSV import with partial success, row-level errors, and 10 MB limit
+- `POST /api/import/csv` and `GET /api/import/sample.csv` API endpoints
+- Dashboard CSV upload UI with progress, error table, sample download, cache refresh
+- Cross-project comparison basket on Comparison page with external badges and disambiguated chart labels
+- 21/21 v1 requirements complete; UAT 6/6 passed for Phase 5
+
+**Stack:** Spring Boot 3.3, Java 21, React 18, Vite, PostgreSQL 16, Docker Compose
 
 ## Requirements
 
-### Validated
+### Validated (v1.0)
 
-- ✓ Ingest LLM interaction telemetry via REST API (`POST /api/interactions`) — existing
-- ✓ Store data in Project → Experiment → Iteration → Interaction hierarchy — existing
-- ✓ Dashboard with aggregated performance charts (tokens, latency, timeline, tool usage) — existing
-- ✓ Iteration comparison view with bar/radar charts and metrics table — existing
-- ✓ Interaction list with filtering — existing
-- ✓ Sample data seeding for demo — existing
-- ✓ API key authentication for `/api/**` — existing
-- ✓ PostgreSQL persistence with Flyway migrations — existing
-- ✓ Project `source_type` (OWN/EXTERNAL) persisted with composite uniqueness — Phase 1
-- ✓ `ProjectService.findOrCreate` accepts source type for ingest paths — Phase 1
-- ✓ Project list API returns `sourceType` on each project — Phase 1
+- ✓ Ingest LLM interaction telemetry via REST API — pre-existing
+- ✓ Project → Experiment → Iteration → Interaction hierarchy — pre-existing
+- ✓ Dashboard charts and Comparison page — pre-existing
+- ✓ Project `source_type` (OWN/EXTERNAL) with composite uniqueness — v1.0 Phase 1
+- ✓ CSV bulk import via Dashboard with sample template — v1.0 Phases 2–4
+- ✓ Cross-project iteration comparison (own vs external) — v1.0 Phase 5
+- ✓ Upload feedback with row-level errors and cache invalidation — v1.0 Phase 4
 
-### Active
+### Active (next milestone)
 
-- [ ] Dashboard CSV upload button for bulk data import
-- [ ] CSV full import that creates the same entity hierarchy as API ingest (project, experiment, iteration, interaction)
-- [ ] CSV `source_type` column to distinguish user's project data vs external/benchmark data
-- [ ] CSV columns aligned with existing ingest fields (project name, experiment, iteration, model, tokens, timestamps, etc.)
-- [ ] Downloadable sample CSV demonstrating the expected format
-- [ ] Imported external/benchmark projects selectable alongside user's project on the Comparison page
-- [ ] Clear upload feedback (success count, validation errors for bad rows)
+- [ ] Error report CSV download for failed import rows (IMP-09)
+- [ ] Max row count enforcement per upload (IMP-10)
+- [ ] Filter project list by `source_type` on Dashboard/Comparison (IMP-11)
+- [ ] Idempotent re-import via optional `external_id` column (IMP-12)
+- [ ] Async background import with job polling (IMP-13)
 
 ### Out of Scope
 
-- Pre-aggregated-only CSV import (averages without interaction rows) — user chose full import matching API granularity; aggregated-only deferred
-- Live integration with LLM providers (OpenAI, Anthropic) — platform stores uploaded metrics only
-- Multi-user authentication or per-user upload permissions — single shared API key model retained
-- Dedicated new comparison UI — reuse existing Comparison page
-- Comparison-only ephemeral datasets that skip database storage — user chose full import
+- Pre-aggregated-only CSV (iteration averages without interaction rows) — full import matches API granularity
+- Column mapping wizard — fixed schema with sample CSV
+- Ephemeral comparison-only datasets — full persist for single source of truth
+- Multi-format import (JSON, Excel) — CSV-only for v1; REST API for programmatic ingest
+- Dual upload buttons — `source_type` column in CSV
+- Dedicated new comparison UI — extended existing Comparison page
+- Live LLM provider integration — platform stores uploaded metrics only
+- Per-user upload permissions / RBAC — single shared API key retained
+- Import rollback / undo batch — no import-batch tracking in v1
 
 ## Context
 
-**Existing codebase (brownfield):**
-- Monolithic Spring Boot 3.3 + embedded React SPA, PostgreSQL, Docker Compose
-- Ingest DTO: `CreateInteractionRequest` defines required fields (projectName, experimentName, iterationName, model, tokensIn, tokensOut, startedAt, endedAt, optional prompt/tools)
-- Comparison page currently selects project → experiment → iterations from ingested data
-- Codebase map available in `.planning/codebase/`
-- Originally built as a spec-kit demo; this milestone adds CSV bulk import for cross-project benchmarking
+**Brownfield base:** Monolithic Spring Boot 3.3 + embedded React SPA, PostgreSQL, Docker Compose. Originally a spec-kit demo; v1.0 added CSV import and cross-project comparison.
 
 **User workflow:**
-1. Export or prepare CSV for their project and external benchmark/other-team data
-2. Upload from Dashboard (marking source via CSV column)
-3. Navigate to Comparison page to select their project iterations vs imported external project iterations
+
+1. Download sample CSV or prepare own/external export
+2. Upload from Dashboard (mark source via `source_type` column)
+3. Add iterations from multiple projects to Comparison basket and compare metrics
 
 ## Constraints
 
-- **Tech stack**: Extend existing Spring Boot + React stack — no new runtime dependencies unless justified
-- **Data model**: CSV import must reuse `InteractionService.ingest()` or equivalent logic — no parallel schema
-- **Compatibility**: Sample CSV and parser must match fields in `CreateInteractionRequest`
-- **UX**: Upload entry point on Dashboard; comparison on existing Comparison page
-- **Security**: CSV upload protected by same API key auth as other `/api/**` endpoints
+- Extend existing Spring Boot + React stack
+- CSV import reuses `InteractionService.ingest()` — no parallel schema
+- Sample CSV and parser match `CreateInteractionRequest` fields
+- Upload on Dashboard; comparison on existing Comparison page
+- API key auth for `/api/**` including import
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Full import (not comparison-only ephemeral data) | User wants data persisted and selectable like API-ingested projects | — Pending |
-| CSV `source_type` column for mine vs external | User chose column-based labeling over upload wizard or dual buttons | — Pending |
-| Upload on Dashboard, compare on Comparison page | User wants import near charts; reuse proven comparison UI | — Pending |
-| Interaction-level CSV rows (match API ingest) | User deferred to existing API field model | — Pending |
-| Support both own-project and external/benchmark CSVs | User wants to compare against industry baselines and other teams' exports | — Pending |
+| Full import (not comparison-only ephemeral data) | Persist and select like API-ingested projects | ✓ Shipped v1.0 |
+| CSV `source_type` column for own vs external | Column-based labeling over dual upload flows | ✓ Shipped v1.0 |
+| Upload on Dashboard, compare on Comparison page | Import near charts; reuse comparison UI | ✓ Shipped v1.0 |
+| Interaction-level CSV rows (match API ingest) | Existing API field model | ✓ Shipped v1.0 |
+| Comparison basket UX for cross-project select | Backend already supports mixed iteration IDs | ✓ Shipped v1.0 Phase 5 |
+| Composite `(normalised_name, source_type)` uniqueness | Same name, different source types stay separate | ✓ Shipped v1.0 Phase 1 |
 
-## Evolution
+## Next Milestone Goals
 
-This document evolves at phase transitions and milestone boundaries.
+Potential v1.1 themes (from deferred requirements):
 
-**After each phase transition** (via `/gsd-transition`):
-1. Requirements invalidated? → Move to Out of Scope with reason
-2. Requirements validated? → Move to Validated with phase reference
-3. New requirements emerged? → Add to Active
-4. Decisions to log? → Add to Key Decisions
-5. "What This Is" still accurate? → Update if drifted
+- Import quality: error report CSV, row limits, idempotent re-import
+- UX polish: filter projects by source type
+- Scale: async background import for large files
 
-**After each milestone** (via `/gsd-complete-milestone`):
-1. Full review of all sections
-2. Core Value check — still the right priority?
-3. Audit Out of Scope — reasons still valid?
-4. Update Context with current state
+Run `/gsd-new-milestone` to define scope and requirements.
 
 ---
-*Last updated: 2026-06-17 after initialization*
+*Last updated: 2026-06-18 after v1.0 milestone*
